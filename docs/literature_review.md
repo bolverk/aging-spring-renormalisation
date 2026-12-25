@@ -64,8 +64,25 @@ remain based on those plus its reference list.
   shift with tail error control; explicit connection coefficients
   $a(\varepsilon,p),b(\varepsilon,p)$ from initial data; uniformity in $p$
   ($p\to0$, $p\to1$, $p<1$ endpoint correction). None attempted here.
+  **Update:** Leander (2026, below) supplies the uniform Bessel inner layer,
+  sharp threshold $t_{\rm sharp}$ (last zero of bounded $B$; distinct from
+  KT $t_*^{\rm KT}$, which is $\approx0.37\Delta$ later asymptotically),
+  final-velocity connection formula to $O(U^{-2})$, ordering-reversal and
+  large-$p$ snap results. Reproduced/verified in notebook §9
+  (`aging_spring/sharp_threshold.py`): constants, Table 1 (all rows),
+  reversal example and snap values all reproduce; proofs not re-derived.
 
 ## Sources
+
+- C. Leander (GitHub coreyman317), "When does an aging spring stop
+  oscillating? Renormalization and the transition to free motion"
+  (25 Dec 2026), https://github.com/coreyman317/aging-spring — response to
+  the same Strogatz challenge; discloses multi-model AI authorship
+  (Claude, GPT-6.3 Astra, Gemini 4 Neon, prompted by the author), not peer
+  reviewed. Repo contains only PDF + LaTeX source, no licence file; this
+  repo restates formulas for verification with attribution and copies no
+  text/code. Sharp-threshold/inner-layer/velocity/reversal/snap results
+  are Leander's; our role is independent reproduction (notebook §9).
 
 - H. Cheng & T. T. Wu, "An aging spring", *Stud. Appl. Math.* **49** (1970)
   183–185. doi:10.1002/sapm1970492183. (Original read in full: exact Bessel

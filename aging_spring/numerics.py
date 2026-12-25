@@ -82,6 +82,10 @@ def t_mu1(eps, p):
     return roots[-1]
 
 
+# Krisner-Troy threshold alias: t*_KT, to distinguish from
+# Leander's sharp threshold t_sharp (sharp_threshold.py).
+t_star_kt = None  # set after t_star definition below
+
 # Backwards-compatible alias (deprecated name; it conflated scales).
 t_wkb_breakdown = t_mu1
 
@@ -229,3 +233,6 @@ def wkb_envelope_error(eps, p):
     rel = np.abs(x_ext[keep] - scale*amp[keep]) / x_ext[keep]
     return {"n_extrema": int(keep.sum()), "max_rel_err": float(rel.max()),
             "t_last_extremum_used": float(t_ext[keep][-1])}
+
+
+t_star_kt = t_star

@@ -181,3 +181,56 @@ def bessel_p1():
             "late_time": sp.expand(late),
             "asymptotic_slope": sp.simplify(sp.diff(late, t)),
             "bounded_iff": "B = 0 (then x -> A)"}
+
+
+def leander_layer_checks():
+    """SymPy checks of Leander's Bessel inner layer (attribution:
+    coreyman317/aging-spring; see sharp_threshold.py docstring).
+
+    Limiting layer equation x_zz + e^-z x = 0, s = 2 e^(-z/2):
+    solutions J0(s), Y0(s). First correction b(z) solves
+    b_zz + e^-z b = (1/2) z^2 e^-z J0(s), b,b_z -> 0 at infinity.
+    Also: K(z) expansion, c* from b(z0)/J0'(z0) using the Wronskian
+    value Y0(j)=2/(pi j J1(j)), and the snap identity derivative
+    (B'^2 + k B^2)' = k' B^2 underlying V^2 = E[B(tau)^2]."""
+    z, U, sig = sp.symbols("z U sigma", real=True)
+    s = 2*sp.exp(-z/2)
+    J0, Y0 = sp.besselj(0, s), sp.bessely(0, s)
+    res_J = sp.simplify(sp.diff(J0, z, 2) + sp.exp(-z)*J0)
+    res_Y = sp.simplify(sp.diff(Y0, z, 2) + sp.exp(-z)*Y0)
+    gam = sp.EulerGamma
+    b = ((gam - z/2)*J0 - sp.pi/2*Y0
+         + (z**2 + 4*z + 8)/4 * s*sp.besselj(1, s))
+    res_b = sp.simplify(sp.diff(b, z, 2) + sp.exp(-z)*b
+                        - sp.Rational(1, 2)*z**2*sp.exp(-z)*J0)
+    # K(z) = exp{-U[(1+z/(pU))^p - 1]}, sigma=(1-1/p)/U:
+    # log K = -z - sigma z^2/2 + O(U^-2) for bounded z.
+    pp = sp.symbols("p", positive=True)
+    logK = -U*((1 + z/(pp*U))**pp - 1)
+    logK_series = sp.series(logK, U, sp.oo, 2).removeO()
+    logK_expected = -z - (1 - 1/pp)*z**2/(2*U)
+    # c*: b(z0)/(dJ0/dz at z0), dJ0/dz = (s/2) J1(s) = (j/2) J1(j),
+    # J0(j)=0, Y0(j)=2/(pi j J1(j)) (Wronskian).
+    j, J1j = sp.symbols("j J1j", positive=True)
+    z0 = -2*sp.log(j/2)
+    b_z0 = (gam - z0/2)*0 - sp.pi/2*(2/(sp.pi*j*J1j)) \
+        + (z0**2 + 4*z0 + 8)/4 * j*J1j
+    c_star = sp.simplify(b_z0/((j/2)*J1j))
+    c_star_expected = (z0**2 + 4*z0 + 8)/2 - 2/(j**2*J1j**2)
+    # Snap identity: (B'^2 + k B^2)' = k' B^2 given B'' = -k B.
+    B = sp.Function("B"); k = sp.Function("k")
+    energy_deriv = sp.diff(B(z).diff(z)**2 + k(z)*B(z)**2, z)
+    energy_deriv = sp.simplify(
+        energy_deriv.subs(B(z).diff(z, 2), -k(z)*B(z)))
+    return {
+        "layer_residual_J0_zero": res_J == 0,
+        "layer_residual_Y0_zero": res_Y == 0,
+        "b_residual_zero": res_b == 0,
+        "logK_series": logK_series,
+        "logK_expansion_ok": sp.simplify(logK_series - logK_expected) == 0,
+        "c_star": c_star,
+        "c_star_formula_ok": sp.simplify(c_star - c_star_expected) == 0,
+        "energy_deriv": energy_deriv,
+        "snap_identity_ok": sp.simplify(
+            energy_deriv - sp.diff(k(z), z)*B(z)**2) == 0,
+    }

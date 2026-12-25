@@ -69,3 +69,41 @@ def test_bounded_solution_convergence():
     r = num.bounded_solution(0.05, 1.0)
     assert abs(r["slope_check"]) < 1e-6
     assert r["b_drift"] < 1e-3  # finite-horizon slope, drift reported
+
+from aging_spring import sharp_threshold as st
+
+def test_leander_constants_and_symbolic():
+    assert abs(st.J - 2.4048255577) < 1e-9
+    assert abs(st.Z0 + 0.3686603744) < 1e-9
+    assert abs(st.M_CONST - 1.5772156649) < 1e-9
+    assert abs(st.C_STAR - 2.0474730223) < 1e-9
+    r = sym.leander_layer_checks()
+    assert r["layer_residual_J0_zero"] and r["layer_residual_Y0_zero"]
+    assert r["b_residual_zero"] and r["logK_expansion_ok"]
+    assert r["c_star_formula_ok"] and r["snap_identity_ok"]
+
+def test_sharp_threshold_p1_exact_and_kt_gap():
+    # p=1: sigma=0, prediction exact; t*_KT = T, gap = |z0| Delta
+    bal = st.balance(0.05, 1.0)
+    assert abs(st.t_sharp(0.05, 1.0) - st.t_sharp_predicted(0.05, 1.0)) < 1e-6
+    assert abs(num.t_star_kt(0.05, 1.0) - bal["T"]) < 1e-6
+    gap = (num.t_star_kt(0.05, 1.0) - st.t_sharp(0.05, 1.0))/bal["Delta"]
+    assert abs(gap - abs(st.Z0)) < 1e-6
+
+@pytest.mark.parametrize("p,eps,ts_theirs,v_theirs",
+                         [(1.25, 0.05, 29.03, 0.2267), (2.0, 0.01, 13.40, 0.2296)])
+def test_leander_table1_rows(p, eps, ts_theirs, v_theirs):
+    assert abs(st.t_sharp(eps, p) - ts_theirs) < 0.01
+    assert abs(st.velocity_exact(eps, p) - v_theirs) < 5e-4
+    assert st.t_sharp(eps, p) < num.t_star_kt(eps, p)
+
+def test_sharp_error_scaling_order():
+    rows = st.error_scaling(2.0, (1e-3, 1e-5))
+    # error/Delta decreases roughly like U^-2 (err*U^2 stays O(1))
+    assert rows[1]["err_over_Delta"] < rows[0]["err_over_Delta"]/2
+    assert all(0.5 < r["err_times_U2"] < 3.0 for r in rows)
+
+def test_snap_large_p():
+    r = st.snap_V(50, 400)
+    assert r["V"] <= 1.0
+    assert abs(r["V"] - r["V_snap_approx"]) < 0.002

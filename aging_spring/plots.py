@@ -86,3 +86,53 @@ def fig_phase_budget(eps=0.05, p=1.0):
     ax1.grid(alpha=.3)
     fig.tight_layout()
     return fig
+
+
+def fig_sharp_layer(eps=0.05, p=1.25):
+    """Bounded solution B in layer variable vs Leander's Bessel
+    approximation; sharp vs Krisner-Troy threshold marked."""
+    from . import sharp_threshold as st
+    prof = st.layer_profile(eps, p)
+    bal = prof["bal"]
+    fig, ax = plt.subplots(figsize=(8.5, 4.8))
+    ax.plot(prof["z"], prof["B"], lw=2, label="B (numerical, B(inf)=1)")
+    ax.plot(prof["z"], prof["approx"], ls="--", lw=1.6,
+            label="J0(s) + sigma b(z)  (Leander layer approx.)")
+    ax.plot(prof["z"], prof["J0"], ls=":", lw=1.4, label="J0(s) alone")
+    ax.axhline(0, color="k", lw=0.8)
+    z_sharp = (st.t_sharp(eps, p) - bal["T"])/bal["Delta"]
+    z_kt = (t_star(eps, p) - bal["T"])/bal["Delta"]
+    ax.axvline(z_sharp, color="tab:red", ls="--", lw=1.4,
+               label=f"t_sharp (last zero of B), z={z_sharp:.2f}")
+    ax.axvline(z_kt, color="tab:purple", ls="-.", lw=1.4,
+               label=f"t*_KT (Krisner-Troy, M=1), z={z_kt:.2f}")
+    ax.axvline(st.Z0, color="grey", ls=":", lw=1.2,
+               label=f"z0={st.Z0:.3f} (J0 last zero)")
+    ax.set_xlabel("z = (t - T)/Delta  (layer variable)", fontsize=13)
+    ax.set_ylabel("B", fontsize=13)
+    ax.set_title(f"Bessel inner layer, eps={eps}, p={p:g} "
+                 f"(U={bal['U']:.2f}, sigma={bal['sigma']:.3f})")
+    ax.grid(alpha=.3)
+    ax.legend(fontsize=9, frameon=False, loc="lower right")
+    fig.tight_layout()
+    return fig
+
+
+def fig_error_scaling():
+    """Sharp-threshold prediction error (layer units) vs U, p=1.5,2."""
+    from . import sharp_threshold as st
+    fig, ax = plt.subplots(figsize=(8.5, 4.8))
+    for p, col in [(1.5, "tab:blue"), (2.0, "tab:green")]:
+        rows = st.error_scaling(p, (1e-2, 3e-3, 1e-3, 3e-4, 1e-4, 1e-5))
+        U = [r["U"] for r in rows]
+        err = [abs(r["err_over_Delta"]) for r in rows]
+        ax.loglog(U, err, "o-", color=col, label=f"p={p:g}: |error|/Delta")
+    U = np.array([3, 30.0])
+    ax.loglog(U, 0.5*U**-2, "k--", lw=1.2, label="0.5 U^-2 (claimed order)")
+    ax.set_xlabel("U = eps T^p", fontsize=13)
+    ax.set_ylabel("|t_sharp - prediction| / Delta", fontsize=13)
+    ax.set_title("Leander t_sharp formula: error vs U (claim O(U^-2))")
+    ax.grid(alpha=.3, which="both")
+    ax.legend(fontsize=9, frameon=False)
+    fig.tight_layout()
+    return fig

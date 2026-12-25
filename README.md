@@ -28,6 +28,14 @@ $$x'' + e^{-\varepsilon t^p}x = 0,\qquad t\ge0,\ \varepsilon>0,\ p>0.$$
   $\varepsilon^{-1/p}$ (not uniform in large $p$).
 - **Afterwards** $x\sim a+bt$; bounded solutions are codimension-one
   ($p=1$: $x=AJ_0(z)+BY_0(z)$, bounded iff $B=0$).
+- **Sharp threshold (Leander, reproduced):** notebook §9 independently
+  verifies Corey Leander's (coreyman317) sharp threshold $t_{\rm sharp}$
+  (last zero of bounded $B$, $B(\infty)=1$; distinct from Krisner–Troy
+  $t_*^{\rm KT}$, $\approx0.37\Delta$ later asymptotically), Bessel inner
+  layer $t_{\rm sharp}=T+\Delta[z_0-c_*\sigma+O(U^{-2})]$, final-velocity
+  formula, ordering-reversal example and large-$p$ snap — Table 1, constants
+  and reversal all reproduce. Attribution/licence note in §9; origination
+  is Leander's, verification ours.
 
 ## Literature
 
@@ -52,6 +60,7 @@ python -m pytest tests/ -q
 
 - `aging_spring/symbolic_checks.py` — SymPy-verified derivations
 - `aging_spring/numerics.py` — integration, time scales, sweeps, bounded solutions
+- `aging_spring/sharp_threshold.py` — reproduction/verification of Leander's sharp threshold, inner layer, reversal, snap
 - `aging_spring/plots.py` — figures
 - `build_notebook.py` — regenerates the notebook
 - `tests/` — sanity tests for the scaling claims

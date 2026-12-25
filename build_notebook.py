@@ -24,7 +24,7 @@ $p=1$ is the classic model; $p>1$ accelerated, $p<1$ decelerated degradation.
    amplitude/phase and resums to the WKB solution
    $x\approx A_0\,\omega^{-1/2}\cos(\Phi(t)+\phi_0)$, $A\propto e^{\varepsilon t^p/4}$.
 3. **Freeze-out / transition.** Two nearby but distinct scales must not be conflated:
-   the Krisner–Troy threshold $t_*$ defined by
+   the Krisner–Troy threshold $t_*^{\rm KT}$ defined by
    $\int_{t_*}^\infty e^{-\varepsilon\eta^p}(\eta-t_*)\,d\eta=1$ (a zero after $t_*$ forces
    monotonic escape), and $t_{\mu=1}$ where the WKB parameter $\mu=|\omega'|/\omega^2$ reaches 1.
    Laplace asymptotics give $\int_t^\infty e^{-\varepsilon\eta^p}(\eta-t)d\eta\sim1/(4\mu(t)^2)$,
@@ -47,6 +47,7 @@ import sympy as sp
 from aging_spring import symbolic_checks as sym
 from aging_spring import numerics as num
 from aging_spring import plots
+from aging_spring import sharp_threshold as st
 pd.set_option('display.width', 140)"""),
 md(r"""## 1. Naive perturbation and its secular breakdown
 
@@ -159,7 +160,86 @@ through the origin in IC space: bounded solutions exist but are codimension-one 
 Numerically, for $\varepsilon=0.05,\ p=1$, the bounded combination $x_1+b\,x_2$:"""),
 code("""print(num.bounded_solution(0.05, 1.0))
 print(num.bounded_solution(0.05, 2.0))"""),
-md(r"""## 9. Summary and honest limitations
+
+md(r"""## 9. Sharp threshold and Bessel inner layer (Leander, reproduced)
+
+**Attribution.** This section reproduces and independently verifies results from
+Corey Leander (GitHub `coreyman317`), *When does an aging spring stop oscillating?
+Renormalization and the transition to free motion* (25 Dec 2026),
+<https://github.com/coreyman317/aging-spring> — a response to the same Strogatz
+challenge. That paper discloses multi-model AI authorship (Claude, GPT-6.3 Astra,
+Gemini 4 Neon, prompted by the author) and no peer review; its repo contains only
+the PDF and LaTeX source, with **no licence file**, so no text or code is copied
+here: formulas are restated for verification and all code is ours
+(`aging_spring/sharp_threshold.py`). Origination is Leander's; our contribution
+is the SymPy/numerical check.
+
+**Notation.** Leander's $t_*$ is *not* the Krisner–Troy $t_*^{\rm KT}$ of §4.
+Write $t_{\rm sharp}$ for Leander's: the last zero of the bounded solution
+$B$ normalised by $B(\infty)=1$ (Volterra equation
+$B(t)=1-\int_t^\infty (r-t)k(r)B(r)\,dr$). Claim: no nonzero solution crosses
+zero twice after $t_{\rm sharp}$, every unbounded solution crosses exactly once
+after it, and $t_{\rm sharp}<t_*^{\rm KT}$, with
+$(t_*^{\rm KT}-t_{\rm sharp})/\Delta\to|z_0|\approx0.369$ as $\varepsilon\to0$
+(the "$\approx0.37\Delta$ later" statement). With balance time $T$
+($h(T)=\omega(T)$, $h=\varepsilon p t^{p-1}$, i.e. $\mu(T)=1/2$),
+$U=\varepsilon T^p$, $\Delta=1/\omega(T)$, $\sigma=(1-1/p)/U$, the layer
+$z=(t-T)/\Delta$ is governed by $x_{zz}+e^{-z}x=0$ (solutions
+$J_0(s),Y_0(s)$, $s=2e^{-z/2}$), first correction $b(z)$, and
+
+$$t_{\rm sharp}=T+\Delta\big[z_0-c_*\sigma+O(U^{-2})\big],\qquad
+v=-\sqrt{\tfrac{\kappa}{\pi}}\Big[(1+m\sigma)
+\sin\big(\Phi_\infty-\tfrac\pi4+\tfrac{\pi\sigma}{2}+\vartheta\big)+O(U^{-2})\Big]$$
+
+for unit data $(\cos\vartheta,-\sin\vartheta)$, where $j\approx2.4048$ is the
+first zero of $J_0$, $z_0=-2\log(j/2)\approx-0.3687$, $m=1+\gamma$,
+$c_*=(z_0^2+4z_0+8)/2-2/(j^2J_1(j)^2)\approx2.0475$. SymPy checks the layer
+equation, $b(z)$'s inhomogeneous equation, the $K(z)$ expansion, the $c_*$
+derivation and the snap energy identity:"""),
+code("""print('j, z0, m, c* =', st.J, st.Z0, st.M_CONST, st.C_STAR)
+for k, v in sym.leander_layer_checks().items(): print(k, '=', v)"""),
+md(r"""Numerically, $B$ is constructed by backward integration from
+$T+40\Delta$ with $B=1,B'=0$ (tail error exponentially small in the layer
+variable); $v=B(0)\beta-B'(0)\alpha$ exactly (Wronskian). Reproducing
+Leander's Table 1 (release from rest) in full — every column, theirs and ours:"""),
+code("""df1 = pd.DataFrame(st.reproduce_table1())
+df1[['p','eps','sigma','T','t_sharp','t_sharp_theirs','t_sharp_pred',
+     'err_over_Delta','last_zero','last_theirs','N','N_theirs','v','v_theirs',
+     'v_pred','t_star_kt','kt_gap_over_Delta']].round(4)"""),
+md(r"""All eight rows reproduce to the printed digits ($\sigma,T,t_{\rm sharp}$,
+prediction, last zero, $N$, $v$, $v$ predicted). The prediction error in layer
+units is small when $U$ is large and $O(1)$ in the last two rows ($U=2.36,1.70$),
+as Leander states (slow convergence). The KT gap
+$(t_*^{\rm KT}-t_{\rm sharp})/\Delta$ runs $0.24$–$0.42$ in the table,
+tending to $|z_0|=0.369$ (exact at $p=1$, where $\sigma=0$ and the
+$t_{\rm sharp}$ formula is exact). Error scaling in $U$:"""),
+code("""plots.show(plots.fig_sharp_layer(0.05, 1.25))
+plots.show(plots.fig_error_scaling())
+print(pd.DataFrame(st.error_scaling(2.0)).round(5).to_string(index=False))"""),
+md(r"""**Ordering reversal.** Smaller $p$ eventually gives more zeros and a later
+$t_{\rm sharp}$, yet the *last crossing* order can reverse: at
+$\varepsilon=0.05532086$ vs $0.05532088$ (release from rest, both springs),
+Leander's example has $p=1.25$ last zero jumping $8.18\times10^6\to25.83$
+while $p=0.5$ stays $\approx1.21\times10^5$. Reproduced below (the huge
+crossing is computed as $-\text{intercept}/v$ from the exact velocity and
+late-time intercept, not by integrating to $10^7$):"""),
+code("""print(pd.DataFrame(st.reversal_check()).to_string(index=False))"""),
+md(r"""**Large-$p$ snap.** $V=\max|v|=\sqrt{B(0)^2+B'(0)^2}$ satisfies
+$V^2=\mathbb{E}[B(\tau)^2]\le1$ for Weibull $\tau$ with survival function $k$,
+and $V=1-\tfrac12\mathrm{Var}(\tau)+O((R/p)^4)$ when $R/p$ is small.
+At $R=50$ (Leander's figure):"""),
+code("""print(pd.DataFrame([st.snap_V(50, p) for p in (3,10,25,50,100,200,400)]).round(4).to_string(index=False))"""),
+md(r"""$V\le1$ throughout and the snap approximation is accurate at $p=200,400$
+($R/p$ small), as claimed; it is not applicable at small $p$ (where
+$\mathrm{Var}(\tau)$ is huge and the formula is outside its regime).
+
+**Verdict:** every quantitative claim checked — constants, Table 1, reversal
+example, snap values, $O(U^{-2})$ error order — reproduces. We did not
+re-derive the proofs (Volterra/matching arguments are Leander's); the
+uniform inner approximation and connection coefficients that §9 of the
+literature review listed as missing are supplied by that paper."""),
+
+md(r"""## 10. Summary and honest limitations
 
 - Renormalisation resums the secular term into WKB amplitude/phase; validity $\mu\ll1$,
   envelope error $\lesssim10^{-3}$ in the adiabatic window tested.
@@ -168,8 +248,8 @@ md(r"""## 9. Summary and honest limitations
   $t_*\sim\big(\tfrac{2}{p\varepsilon}\log\tfrac1\varepsilon\big)^{1/p}$ is leading-log only —
   use the exact integral condition for quantitative work, as in the table.
 - Post-freeze-out: $x\sim a+bt$; bounded iff $b=0$ (codimension one; $B=0$ for $p=1$).
-- **Limitations:** leading-order RG/WKB only (no uniform approximation through the
-  freeze-out layer — that needs a matched inner solution, the natural next step);
+- **Limitations:** leading-order RG/WKB in §§1–8; the uniform inner approximation through the
+  freeze-out layer is Leander's (§9, reproduced/verified here, not originated here);
   $O(1)$ constants in zero counts depend on initial phase;
   **for $p<1$, $\mu(t)\to\infty$ as $t\to0$**: WKB is invalid in an initial non-adiabatic
   layer and only becomes valid after $\mu$ dips below 1; the phase integral is then a
@@ -178,7 +258,7 @@ md(r"""## 9. Summary and honest limitations
   expensive because $\Phi(\infty)$ explodes as $\varepsilon^{-1/p}$; nothing here reproves
   Krisner–Troy's rigorous threshold — it identifies its scaling origin.
 
-*References: Cheng & Wu, Stud. Appl. Math. 49 (1970); Goldenfeld, Lectures on Phase
+*References: Leander, coreyman317/aging-spring (2026), §9; Cheng & Wu, Stud. Appl. Math. 49 (1970); Goldenfeld, Lectures on Phase
 Transitions and the Renormalization Group (1992); Krisner & Troy, Discrete Contin. Dyn.
 Syst. 46 (2026) 331–347; Strogatz, Asymptotics & Perturbation Methods lectures (Cornell).*"""),
 ]
