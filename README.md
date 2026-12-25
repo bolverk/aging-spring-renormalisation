@@ -37,6 +37,32 @@ $$x'' + e^{-\varepsilon t^p}x = 0,\qquad t\ge0,\ \varepsilon>0,\ p>0.$$
   and reversal all reproduce. Attribution/licence note in §9; origination
   is Leander's, verification ours.
 
+## Lean formalisation
+
+[`lean/`](lean/) — Lean 4 + Mathlib (pinned `v4.15.0`) formalisation
+of core qualitative results. No `sorry`/`admit`/extra axioms anywhere
+in the Lean sources; headline theorems depend only on `propext`,
+`Classical.choice`, `Quot.sound` (`#print axioms`-checked). Full
+inventory, exact statements, and build instructions:
+[`lean/README.md`](lean/README.md).
+
+| Result | Status |
+|---|---|
+| ODE setup `x'' + e^{-εt^p}x = 0`, Taylor integral remainder | ✅ proved |
+| Krisner–Troy criterion `M(T) < 1` ⇒ no two genuine zeros after `T` | ✅ proved |
+| Finite oscillation (eventual nonoscillation) | ✅ proved |
+| Phase budget `∫₀^∞ e^{-(ε/2)t^p}dt = Γ(1+1/p)(2/ε)^{1/p}` | ✅ proved |
+| Asymptotics `x(t) - bt → a`, `x'(t) → b`; bounded on a tail iff `b = 0` | ✅ proved |
+| Eventual strict monotonicity (Krisner–Troy form) | ❌ not yet |
+| Principal bounded solution `B → 1`, codimension-one | ❌ not yet (existence not formalised) |
+| Leander sharp threshold / inner layer / reversal / snap | ❌ not formalised (notebook §9 reproduction only) |
+| `p = 1` Bessel `x = AJ₀(z) + BY₀(z)` | ❌ Mathlib `v4.15.0` has no Bessel API |
+| RG/WKB asymptotics, time-scale formulae, zero count `≈ Φ(∞)/π` | ❌ not formalised (SymPy/numerics only) |
+
+Attribution: Cheng–Wu (1970), Krisner–Troy (2026), and Corey
+Leander's sharp-threshold work (no licence in that repo; restated for
+verification, no text/code copied — see `lean/README.md`).
+
 ## Literature
 
 [`docs/literature_review.md`](docs/literature_review.md) — result-by-result
@@ -64,3 +90,4 @@ python -m pytest tests/ -q
 - `aging_spring/plots.py` — figures
 - `build_notebook.py` — regenerates the notebook
 - `tests/` — sanity tests for the scaling claims
+- `lean/` — Lean 4 + Mathlib formalisation (see `lean/README.md`)

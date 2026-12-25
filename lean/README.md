@@ -1,0 +1,106 @@
+# Lean 4 formalisation of aging-spring results
+
+Formalisation, in Lean 4 + Mathlib (pinned: Lean `v4.15.0`, Mathlib
+`v4.15.0`), of core qualitative results for the generalised aging spring
+
+$$x'' + e^{-\varepsilon t^p} x = 0, \qquad \varepsilon > 0,\ p > 0.$$
+
+**Honesty contract.** Everything in `AgingSpring/` is fully proved:
+there is no `sorry`, `admit`, or extra `axiom` anywhere in the Lean
+sources (grep them). The headline theorems were checked with
+`#print axioms` and depend only on the standard Mathlib axioms
+`propext`, `Classical.choice`, `Quot.sound`. Results that are *not*
+formalised are listed as such below — they are not stated with
+`sorry` and are not claimed.
+
+## What is proved (kernel-checked)
+
+| Result | Lean name | File |
+|---|---|---|
+| ODE setup: stiffness `q(t) = exp(-ε·|t|^p)` (even extension; equation studied for `t ≥ 0`), classical solutions `x'' + qx = 0` | `stiffness`, `IsSolution` | `AgingSpring/Basic.lean` |
+| Taylor expansion with integral remainder (both directions) | `taylor_integral`, `taylor_forward` | `Basic.lean`, `Asymptotics.lean` |
+| Krisner–Troy nonoscillation criterion: if `M(T) = ∫_T^∞ (s-T)q(s) ds < 1` and `q ≥ 0` on `[T,∞)`, two zeros after `T` force `x ≡ 0` between them | `eq_zero_on_Icc_of_ktMoment_lt_one` | `Basic.lean` |
+| Super-polynomial decay / integrability of `s^k e^{-ε s^p}` for every real `k ≥ 0` | `stiffness_le`, `integrableOn_Ioi_zero_rpow_mul_stiffness` | `AgingSpring/Stiffness.lean` |
+| The Krisner–Troy moment is eventually `< 1` | `exists_ktMoment_stiffness_lt_one` | `Stiffness.lean` |
+| **Finite oscillation:** some `T ≥ 0` after which no solution has two zeros with a nonzero value between them | `aging_spring_finite_oscillation` | `Stiffness.lean` |
+| **Finite phase budget, exact value:** `∫_0^∞ e^{-(ε/2)t^p} dt = Γ(1+1/p)(2/ε)^{1/p}` | `integral_exp_neg_half_mul_rpow` | `AgingSpring/PhaseBudget.lean` |
+| At most linear growth of every solution | `exists_linear_bound` | `AgingSpring/Asymptotics.lean` |
+| **Asymptotic line:** every solution has `x(t) - bt → a` and `x'(t) → b` for some `a, b`, and is bounded on a tail iff `b = 0` | `exists_asymptotic_line` | `Asymptotics.lean` |
+
+Notes on the exact statements (read them before citing):
+
+- Finite oscillation is proved in the form "no two zeros after `T`
+  with a nonzero value between them". Eventual monotonicity in the
+  strict Krisner–Troy form (a zero after their `t*` forces eventual
+  strict monotonicity and `|x'| → v > 0`) is **not** yet formalised;
+  it needs sign constancy after the last zero and/or ODE uniqueness,
+  neither of which is proved here.
+- `exists_asymptotic_line` gives, for each given solution, the
+  constants `a, b` and the bounded-iff-`b = 0` criterion. It does
+  **not** prove that a nonzero bounded (principal) solution exists,
+  nor that bounded solutions form a codimension-one space: existence
+  of solutions with prescribed asymptotics (e.g. `B → 1`) is not yet
+  formalised.
+- The Krisner–Troy threshold is formalised as a criterion plus
+  eventual applicability. Existence/uniqueness of the exact threshold
+  `t*` with `M(t*) = 1` (continuity and strict decrease of `M`) is
+  not yet formalised.
+
+## What is not formalised
+
+- Principal/bounded solution existence (`B → 1`, Volterra/contraction
+  construction) and codimension-one decomposition of the solution
+  space.
+- Leander's sharp threshold characterisation (last zero of `B`, no
+  double crossing after it, gap to the Krisner–Troy threshold,
+  uniform Bessel inner layer, `O(U^{-2})` formulae, ordering
+  reversal, large-`p` snap). These are reproduced numerically /
+  symbolically in the notebook (§9); their proofs are **not**
+  kernel-checked.
+- `p = 1` Bessel representation `x = A J₀(z) + B Y₀(z)`, bounded iff
+  `B = 0`. Mathlib at the pinned version has no Bessel `J₀`/`Y₀` API
+  (no `besselJ`/`besselY` in `v4.15.0`); formalising this needs
+  defining the functions (e.g. by power series) and proving the
+  needed properties from scratch.
+- RG/WKB asymptotics and the explicit time-scale formulae
+  (`t_naive`, `t_{μ=1}`, leading-log `t*`), and zero-count
+  asymptotics `≈ Φ(∞)/π`. These are asymptotic statements, currently
+  supported by the SymPy/numerical work in the notebook, not by Lean.
+
+## Build
+
+Requires [elan](https://github.com/leanprover/elan). From this
+directory:
+
+```sh
+lake exe cache get   # download Mathlib oleans
+lake build
+```
+
+`.lake/` (build artefacts and downloaded dependencies) is gitignored;
+only Lean sources, `lakefile.lean`, `lean-toolchain`, and
+`lake-manifest.json` are committed.
+
+Verification note: in the environment where this was developed, the
+Mathlib cache traces did not match, so `lake build` set about
+rebuilding Mathlib from source; the sources above were instead
+verified module by module (and the root `AgingSpring.lean`) with
+`lake env lean`, plus the `#print axioms` check described at the top.
+A fresh clone following the two commands above is expected to build
+normally; if it does not, that is a bug worth reporting.
+
+## Attribution
+
+- Cheng & Wu, "An aging spring", *Stud. Appl. Math.* 49 (1970)
+  183–185 — original `p = 1` analysis (Bessel solution, finite
+  oscillations, `x ~ At + B`).
+- Krisner & Troy, "New Insights into the Behavior of the Classic
+  Aging Spring Problem", *Discrete Contin. Dyn. Syst.* 46 (2026)
+  331–347, doi:10.3934/dcds.2025102 — general-`p` threshold criterion
+  formalised above.
+- Corey Leander (coreyman317), *When does an aging spring stop
+  oscillating?* (https://github.com/coreyman317/aging-spring) —
+  sharp threshold and inner-layer results, reproduced in notebook §9.
+  That repository has no licence file; no text or code from it is
+  copied here — results are restated for verification, all code is
+  ours, and origination is Leander's.
