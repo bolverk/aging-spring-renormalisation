@@ -12,29 +12,30 @@ explicit timescale relations (phase budget in Gamma form, $\mu\approx
 naive-breakdown $\varepsilon^{-1/(p+1)}$) that we did not find stated in the
 sources searched — each is a short derivation from classical ingredients, so
 "apparently unstated" ≠ "deep". Absence claims below are bounded by the
-searches listed at the end; Krisner–Troy's body text and Cheng–Wu's original
-three pages were not fully accessible, so statements about those are based on
-abstract/figure captions/references and secondary reports.
+searches listed at the end. Cheng–Wu's original three pages have now been
+read in full (see below); Krisner–Troy's HTML page renders only
+abstract/figure captions/references to text fetch, so statements about KT
+remain based on those plus its reference list.
 
 ## Result-by-result classification
 
 | Our result | Status | Source / remark |
 |---|---|---|
-| Finite zeros, eventual monotonicity ($p=1$) | Known in papers | Krisner–Troy abstract: "previous authors proved" it for $p=1$; immediate from Bessel form. Classical generally: Sturm comparison / Hille–Kneser ($q\ll 1/(4t^2)$ eventually). |
+| Finite zeros, eventual monotonicity ($p=1$) | Known: Cheng–Wu 1970 explicitly | Cheng–Wu eq. (10)–(11): number of oscillations finite, $\approx1/(\pi\varepsilon)$, then $x\sim At+B$ with explicit $A,B$ (sensitive dependence on $\varepsilon$ noted). KT abstract's "previous authors proved" is this. Classical generally: Sturm/Hille–Kneser. |
 | Finite zeros, general $p>0$ | Known (classical + KT) | Follows from Hille–Kneser/Sturm for any $q$ decaying faster than $t^{-2}$; KT prove oscillatory-phase structure + threshold for general $p$, small $\varepsilon$. |
 | $x\sim a+bt$, $x'\to b$ | Known textbook/classical | $\int^\infty tq\,dt<\infty$ regime (Hille–Sobol dichotomy; Hartman–Wintner asymptotic integration vs $x''=0$). KT state $|x'|\to v>0$ after a late zero. |
 | Bounded solutions codimension-one | Known classical; existence in KT | Principal ($\to$ const) vs nonprincipal ($\sim t$) solution theory (Hartman, *ODE*, ch. XI). KT prove existence of bounded solutions; codim-1 is the classical completion. Not an exponential (Coppel) dichotomy — rates $1$ vs $t$. |
-| $p=1$ exact $AJ_0(z)+BY_0(z)$, bounded iff $B=0$ | Known textbook | Cheng–Wu 1970 (per secondary reports: Roy–Alam; Corless slides); standard parametric-Bessel reduction (DLMF §10.2; Zill-type texts; Belayneh thesis 2014). |
-| WKB $x\approx A_0\omega^{-1/2}\cos(\Phi+\phi_0)$, amplitude growth $e^{\varepsilon t^p/4}$ | Known textbook | Adiabatic invariant $E/\omega$ (Landau; Strogatz Lecture 24 "Aging Spring and Adiabatic Invariants"); Cheng–Wu two-scale solution at $p=1$ is exactly this; Bender–Orszag ch. 10. |
+| $p=1$ exact $AJ_0(z)+BY_0(z)$, bounded iff $B=0$ | Known: Cheng–Wu 1970, verified in original | Cheng–Wu eqs. (3)–(6): $s=(2/\varepsilon)e^{-\varepsilon t/2}$, exact solution for $x(0)=0,x'(0)=1$, uniform small-$\varepsilon$ form eq. (7). Bounded/rest case noted for special $\varepsilon$ with $J_0(2/\varepsilon)=0$ (oscillator comes to rest); codim-1 in initial data is the classical completion, not stated there. |
+| WKB $x\approx A_0\omega^{-1/2}\cos(\Phi+\phi_0)$, amplitude growth $e^{\varepsilon t^p/4}$ | Known textbook | Adiabatic invariant $E/\omega$ (Landau; Strogatz Lecture 24 "Aging Spring and Adiabatic Invariants"); Cheng–Wu eq. (8) verified: both WKB and two-scale give $x\sim e^{\varepsilon t/4}\sin[(2/\varepsilon)(1-e^{-\varepsilon t/2})]$, valid for $\varepsilon e^{\varepsilon t/2}\ll1$; Bender–Orszag ch. 10. |
 | $\mu\ll1$ adiabaticity criterion, breakdown $\mu\sim1$ | Known textbook | Standard WKB validity $|k'|\ll k^2$ (Bender–Orszag). No finite turning point here ($q>0$, zero only at $t=\infty$): "turning point at infinity", Airy connection formulas don't apply directly. Corless: backward-error validity horizon $t=-2\ln(\varepsilon/4)/\varepsilon$ at $p=1$. |
 | Zero count $\approx\Phi(\infty)/\pi$ | Known classical (leading law) | Wiman–Nehari phase-integral formula (Swanson 1968; Erbe–Hovhannisyan–Peterson 2014); 1-D Weyl counting. Sharp $O(1)$ remainder/phase shift for this family would need error control in the tail — not claimed here. |
-| Phase budget $\Phi(\infty)=\Gamma(1+1/p)(2/\varepsilon)^{1/p}$ | Apparently unstated in aging-spring sources; trivial integral | Not in KT abstract/captions, Cheng–Wu secondary reports, or Strogatz lecture metadata. It is just $\int_0^\infty\omega\,dt$ evaluated — new as an explicit headline for this problem, not as mathematics. |
-| Naive perturbation breakdown $\varepsilon^{-1/(p+1)}$ | Apparently unstated for this equation | Generic secular breakdown $\varepsilon t\sim1$ is textbook (Bender–Orszag; Chen–Goldenfeld–Oono Rayleigh example). The $p$-dependent exponent from resonant forcing $\sim t^p\cos t$ was not found stated anywhere searched. Elementary derivation. |
-| Goldenfeld RG applied to aging spring | Apparently not in literature | Searches `"renormalization group" "aging spring"`, `"Goldenfeld" "aging spring"` found no RG treatment; Cheng–Wu used two-timing, KT cite Strogatz WKB lecture, Corless treats aging spring (WKB) and Rayleigh (RG) as separate examples. RG-for-ODEs itself: Chen–Goldenfeld–Oono 1994/1996 (incl. RG derivation of WKB $Q^{-1/4}$ = adiabatic invariant, with phase conceded to Liouville–Green variable); Kunihiro 1995–98. Goldenfeld's 1992 book has no ODE-perturbation chapter — cite CGO, not the book, for the method. |
+| Phase budget $\Phi(\infty)=\Gamma(1+1/p)(2/\varepsilon)^{1/p}$ | $p=1$ equivalent known (Cheng–Wu); general-$p$ Gamma form apparently unstated | Cheng–Wu eq. (10): oscillations $\approx1/(\pi\varepsilon)=\Phi(\infty)/\pi$ at $p=1$, and eq. (8) phase $(2/\varepsilon)(1-e^{-\varepsilon t/2})=\Phi(t)$. Gamma closed form for general $p$ not in KT abstract/captions or Cheng–Wu — trivial integral, new only as headline. |
+| Naive perturbation breakdown $\varepsilon^{-1/(p+1)}$ | Apparently unstated for this equation | Cheng–Wu eqs. (14)–(17): Poincaré strained-coordinate method (secular removed) gives $x\sim\sin[t(1-\varepsilon t/4)]$, valid $\varepsilon t\ll1$ — a longer horizon than naive $\varepsilon^{-1/2}$ at $p=1$, and distinct from it. The $p$-dependent naive exponent was not found stated. Elementary derivation. |
+| Goldenfeld RG applied to aging spring | Apparently not in literature | Searches `"renormalization group" "aging spring"`, `"Goldenfeld" "aging spring"` found no RG treatment; Cheng–Wu used Poincaré/WKB/two-scale (verified; no RG), KT's 10 references contain no RG/Goldenfeld source and cite Strogatz WKB lecture, Corless treats aging spring (WKB) and Rayleigh (RG) as separate examples. RG-for-ODEs itself: Chen–Goldenfeld–Oono 1994/1996 (incl. RG derivation of WKB $Q^{-1/4}$ = adiabatic invariant, with phase conceded to Liouville–Green variable); Kunihiro 1995–98. Goldenfeld's 1992 book has no ODE-perturbation chapter — cite CGO, not the book, for the method. |
 | RG amplitude resums exactly, phase only $O(\varepsilon)$ | Apparently unstated; definition-dependent | CGO derive $A\propto Q^{-1/4}$ as adiabatic invariant (approximation) and concede phase. Our split is a property of the $O(\varepsilon)$ RG flow for this equation; with WKB amplitude definition the envelope is not exact (Corless residual $\varepsilon^2Y/16$ at $p=1$). Present as observation about the derivation, not a physical exactness claim. |
 | $\mu\approx1/(\text{remaining phase})$; $\mu=1\Leftrightarrow\sim$1 rad left | Apparently unstated phrasing; one-line Laplace consequence | Exact identity $\mu\cdot\Phi_{\rm rem}\equiv1$ at $p=1$; asymptotic for general $p$. Not found in KT/Cheng–Wu/Strogatz sources checked. |
 | KT $t_*$ integral $=1$; Laplace $\sim1/(4\mu^2)$; $t_*$ at $\mu\approx1/2$, $\sim$2 rad left | $t_*$: KT (definition inferred, see below); $\mu\approx1/2$ reading: apparently unstated | KT abstract states existence of $t^*$ with escape property; integral definition $\int_{t_*}^\infty(\eta-t_*)e^{-\varepsilon\eta^p}d\eta=1$ matches their caption values to all printed digits at $p=0.5,1$ ($\varepsilon=0.05$: 151410.5867, 119.8293 — identical to our computed $t_*$). $\mu(t^*)=1/2$ exactly at $p=1$, $\approx0.54$ at $p=0.5,\varepsilon=0.05$: approximate, not a KT claim. Note KT caption $p=1.25$ $t^*\approx32.2968$ vs integral root $31.2968$ — apparent caption typo (off by exactly 1). |
-| Leading-log $t_*\sim\big(\frac{2}{p\varepsilon}\log\frac1\varepsilon\big)^{1/p}$ | Apparently unstated | No $\varepsilon\to0$ asymptotics for $t^*$, zero count, or last zero in KT abstract/captions. Corless's $p=1$ horizon is the closest published leading-log timescale (different quantity). Ours is leading-log only; log-log terms large at moderate $\varepsilon$, esp. $p<1$. |
+| Leading-log $t_*\sim\big(\frac{2}{p\varepsilon}\log\frac1\varepsilon\big)^{1/p}$ | $p=1$ scale known (Cheng–Wu); general-$p$ form apparently unstated | Cheng–Wu eqs. (18)–(19) verified: "turning point at infinity", important time scale $(1/\varepsilon)\ln(1/\varepsilon)$, and Poincaré/two-scale fail because they assume scale $1/\varepsilon$. No $\varepsilon\to0$ asymptotics in KT abstract/captions. Ours is leading-log only; log-log terms large at moderate $\varepsilon$, esp. $p<1$. |
 | $p<1$ initial non-adiabatic layer ($\mu\to\infty$ as $t\to0$) | Standard WKB endpoint breakdown; not in KT | $q'(t)$ singular at 0; Liouville–Green error control fails at endpoint (Olver ch. 6 framework). Layer $t\lesssim\varepsilon^{1/(1-p)}$, phase contribution $\to0$: proof-technical, not a layer in $x(t)$. KT include $p<1$ (decelerated degradation, $p=0.5$ numerics) with no stated initial-layer treatment in accessible text. |
 | Regime sequence adiabatic → freeze-out → drift, same all $p$; $p\lessgtr1$ accelerated/decelerated | Known (KT framing) | KT: $p\ge1$ accelerated, $0<p<1$ decelerated degradation; same three advances for general $p>0$. Our timescale table quantifying the sequence is synthesis. |
 | Bounded example has one fewer zero (KT captions) | Observed in KT numerics | Pattern in all three KT caption pairs; not stated as theorem in abstract. Consistent with codim-1 separating slope sign. |
@@ -67,13 +68,18 @@ abstract/figure captions/references and secondary reports.
 ## Sources
 
 - H. Cheng & T. T. Wu, "An aging spring", *Stud. Appl. Math.* **49** (1970)
-  183–185. doi:10.1002/sapm1970492183. (Original not accessible; Bessel +
-  two-scale attributions via Roy–Alam and Corless below.)
+  183–185. doi:10.1002/sapm1970492183. (Original read in full: exact Bessel
+  solution, finite oscillations $\approx1/(\pi\varepsilon)$, $x\sim At+B$,
+  WKB = two-scale eq. (8), Poincaré eq. (15), turning point at infinity,
+  scale $(1/\varepsilon)\ln(1/\varepsilon)$, rest at $J_0(2/\varepsilon)=0$,
+  generalisation $x''+(e^{-\varepsilon t}+a)x=0$ imaginary-order Bessel.)
 - E. V. Krisner & W. C. Troy, "New insights into the behavior of the classic
   aging spring problem", *Discrete Contin. Dyn. Syst. A* **46** (2026)
   331–347. doi:10.3934/dcds.2025102.
   https://www.aimsciences.org/article/doi/10.3934/dcds.2025102?viewType=HTML
-  (open access; abstract/captions/references accessible, body not fetched).
+  (open access CC; HTML text fetch renders abstract/captions/references
+  only — body theorems/proofs not fetched; caption $t^*$ values verified
+  against integral condition, $p=1.25$ caption off by exactly 1).
 - L.-Y. Chen, N. Goldenfeld & Y. Oono, *Phys. Rev. Lett.* **73** (1994) 1311,
   doi:10.1103/PhysRevLett.73.1311; *Phys. Rev. E* **54** (1996) 376,
   doi:10.1103/PhysRevE.54.376. PDF:
@@ -117,7 +123,8 @@ nonoscillation criteria (Sturm, Hille–Kneser, Hille–Wintner, Nehari,
 Atkinson, $\int tq\,dt$), principal/nonprincipal dichotomy, Wiman–Nehari
 zero counting, Bessel $p=1$ textbooks, $p\ne1$ generalisations. "Apparently
 unstated" means absent from what those searches returned and from the
-accessible KT/Cheng–Wu material — not a proof of priority. KT body text
-(theorems/proofs, exact $t^*$ definition) and Cheng–Wu original wording
-remain unverified; if KT's body contains $\varepsilon\to0$ asymptotics, the
-leading-log/phase-budget rows would need revisiting.
+accessible KT material and Cheng–Wu original (now read) — not a proof of
+priority. KT body text (theorems/proofs, exact $t^*$ definition) remains
+unfetched via HTML; if it contains $\varepsilon\to0$ asymptotics or an RG
+mention, the leading-log/phase-budget/RG rows would need revisiting. Its
+reference list (10 items, no RG source) makes an RG treatment unlikely.
