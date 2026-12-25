@@ -27,6 +27,7 @@ formalised are listed as such below — they are not stated with
 | At most linear growth of every solution | `exists_linear_bound` | `AgingSpring/Asymptotics.lean` |
 | **Asymptotic line:** every solution has `x(t) - bt → a` and `x'(t) → b` for some `a, b`, and is bounded on a tail iff `b = 0` | `exists_asymptotic_line` | `Asymptotics.lean` |
 | **Eventual strict monotonicity (trichotomy):** every solution is eventually strictly monotone, unless `x → 0` and `x' → 0` | `eventually_strictMonoOn_or_strictAntiOn_or_tendsto_zero` | `AgingSpring/Monotonicity.lean` |
+| **Principal solution:** ∃ `T ≥ 0`, `B` with `B(t) → 1`, `B > 1/2` on `[T,∞)`, Volterra equation `B(t) = 1 - ∫_t^∞ (s-t)q(s)B(s)ds` for `t ≥ T`, `B'(t) = ∫_t^∞ qB`, `B''(t) = -q(t)B(t)` for `t > T` (Banach fixed point of the Volterra operator, contraction factor `M(T) < 1/3`) | `exists_principal_solution`, `contractingWith_volterraOp` | `AgingSpring/Principal.lean` |
 | **Exact Krisner–Troy threshold:** `M(T) = ∫_T^∞ (s-T)e^{-εs^p}ds` is continuous and strictly decreasing on `[0,∞)`, `M(T) → 0`, and either `M(0) < 1` or `M(T*) = 1` for some `T* ≥ 0` (unique, by strict decrease) | `continuousOn_ktMoment`, `strictAntiOn_ktMoment`, `tendsto_ktMoment_atTop`, `exists_ktMoment_eq_one_or_lt_one` | `AgingSpring/Threshold.lean` |
 
 Notes on the exact statements (read them before citing):
@@ -39,11 +40,13 @@ Notes on the exact statements (read them before citing):
   (a zero after their `t*` forces eventual strict monotonicity and
   `|x'| → v > 0`) is **not** yet formalised.
 - `exists_asymptotic_line` gives, for each given solution, the
-  constants `a, b` and the bounded-iff-`b = 0` criterion. It does
-  **not** prove that a nonzero bounded (principal) solution exists,
-  nor that bounded solutions form a codimension-one space: existence
-  of solutions with prescribed asymptotics (e.g. `B → 1`) is not yet
-  formalised.
+  constants `a, b` and the bounded-iff-`b = 0` criterion.
+  `exists_principal_solution` proves a principal solution `B → 1`
+  exists on a tail `[T, ∞)` (extended constantly below `T`, so it is
+  a solution of the ODE only for `t > T`). It does **not** prove
+  that bounded solutions form a codimension-one space, nor extend
+  `B` to a solution on all of `ℝ` (that needs ODE
+  existence/uniqueness, not formalised here).
 - The Krisner–Troy threshold is formalised as a criterion, eventual
   applicability, and exact threshold existence/uniqueness
   (`M(T*) = 1`, unless `M(0) < 1` already). The asymptotic location
@@ -51,9 +54,9 @@ Notes on the exact statements (read them before citing):
 
 ## What is not formalised
 
-- Principal/bounded solution existence (`B → 1`, Volterra/contraction
-  construction) and codimension-one decomposition of the solution
-  space.
+- Codimension-one decomposition of the solution space
+  (`x = aB + by` on a tail, Wronskian/reduction of order), and
+  extension of the principal solution to all of `ℝ`.
 - Leander's sharp threshold characterisation (last zero of `B`, no
   double crossing after it, gap to the Krisner–Troy threshold,
   uniform Bessel inner layer, `O(U^{-2})` formulae, ordering

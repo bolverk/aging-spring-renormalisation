@@ -55,7 +55,8 @@ inventory, exact statements, and build instructions:
 | Phase budget `∫₀^∞ e^{-(ε/2)t^p}dt = Γ(1+1/p)(2/ε)^{1/p}` | ✅ proved |
 | Asymptotics `x(t) - bt → a`, `x'(t) → b`; bounded on a tail iff `b = 0` | ✅ proved |
 | Eventual strict monotonicity | ✅ trichotomy form (strictly monotone eventually, unless `x, x' → 0`); Krisner–Troy zero-forces-monotonicity form ❌ not yet |
-| Principal bounded solution `B → 1`, codimension-one | ❌ not yet (existence not formalised) |
+| Principal bounded solution `B → 1` | ✅ existence on a tail `[T,∞)` (Volterra contraction; `B > 1/2`, `B'' = -qB` for `t > T`); extension to all of `ℝ` ❌ |
+| Codimension-one decomposition of solution space | ❌ not yet |
 | Leander sharp threshold / inner layer / reversal / snap | ❌ not formalised (notebook §9 reproduction only) |
 | `p = 1` Bessel `x = AJ₀(z) + BY₀(z)` | ❌ Mathlib `v4.15.0` has no Bessel API |
 | RG/WKB asymptotics, time-scale formulae, zero count `≈ Φ(∞)/π` | ❌ not formalised (SymPy/numerics only) |
