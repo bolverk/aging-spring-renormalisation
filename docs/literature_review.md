@@ -149,6 +149,23 @@ $N=\lceil\Phi_\infty/\pi\rceil$ not exact at moderate $\varepsilon$.
 Bounded-case spacing $\Delta\Phi_\infty\to\pi$ asymptotically, not
 exactly $\pi$. No new theorem beyond Leander; novelty verdict unchanged.
 
+## Addendum: Long Papers I–IV (assimilated, notebook §11)
+
+Christopher D. Long, Hexagon 2612.07724v1–07727v1 (25 Dec 2026),
+github.com/long-mathematics/aging-oscillators (no licence). Provenance:
+ChatGPT-generated, AI-assisted checks, no human verification/refereeing
+claimed. Paper I varying-order Bessel connection: first correction
+$\mathcal C=0.1867155315$ (integral=closed form), prediction sharper
+than remaining-phase §10, KT $(1/2,0.05)$ audit bracket reproduced —
+verified. Sharp threshold/counting/escape duplicate Leander in content;
+general aging laws/transcendence beyond, proof-unverified. Paper II
+equidistribution/reversal measure law/Pareto conditional/locked
+example/Airy: potentially novel statistics, density CDF verified,
+proofs not; arithmetic rests on 2026 preprint, highest risk. Papers
+III (systems first-moment/returns/Gram rank, same-eigenvalue examples)
+and IV (unitary transport/symplectic connection, rotating example
+det $7$ verified): scope extensions, claimed proof-unverified.
+
 ## Search scope / caveats
 
 Searched: Cheng–Wu, Krisner–Troy full text/abstract, Strogatz lectures,

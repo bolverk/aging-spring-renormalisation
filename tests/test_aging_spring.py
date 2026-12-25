@@ -148,3 +148,34 @@ def test_bounded_spacing_tends_to_pi_not_equal():
     spacings = [r["spacing"] for r in roots if "spacing" in r]
     assert spacings and all(s > np.pi for s in spacings)  # p=1.25: above pi
     assert spacings[0] > spacings[-1] > np.pi  # decreasing toward pi
+
+from aging_spring import long_papers as lp
+
+def test_long_c_constant_and_symbolic():
+    assert abs(lp.C_LONG - 0.1867155315) < 1e-9
+    assert abs(lp.C_LONG - lp.c_long_integral()) < 1e-10
+    r = sym.long_paper_checks()
+    assert r["model_residuals_zero"] and r["ell_ok"]
+
+def test_long_paper1_prediction():
+    rows = {(r["p"], r["eps"]): r for r in lp.paper1_table(
+        cases=((1.25, 0.05), (2.0, 0.01)))}
+    for r in rows.values():
+        assert abs(r["mu_T"] - 1.0) < 1e-9
+        assert abs(r["err_r2_over_L"]) < 0.1
+        # sharper than Leander prediction at these cases
+        assert abs(r["tau_exact"]-r["tau_pred_long"]) < abs(
+            r["tau_exact"]-r["tau_pred_leander"])
+
+def test_long_paper2_density():
+    assert abs(lp.last_zero_cdf(0) - 0.4634480404) < 1e-8
+    assert abs(lp.last_zero_cdf(100) - 0.9950061996) < 1e-8
+    assert abs(lp.reversal_eps_probability(0.01) - 3.34e-5) < 1e-6
+
+def test_long_papers34_examples():
+    d = lp.diagonal_system_check()
+    assert abs(d["b_tau"]) < 1e-10
+    assert d["singular_values"][0] == d["singular_values"][1] > 0
+    r = lp.rotating_example()
+    assert r["diag"] == [2.0, 8.0] and abs(r["det"]-7) < 1e-12
+    assert lp.constant_matrix_connection()["max_resid"] < 1e-10

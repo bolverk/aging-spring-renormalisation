@@ -47,6 +47,14 @@ $$x'' + e^{-\varepsilon t^p}x = 0,\qquad t\ge0,\ \varepsilon>0,\ p>0.$$
   ($N=\lceil\Phi_\infty/\pi\rceil$ fails at moderate $\varepsilon$);
   bounded-case spacing $\Delta\Phi_\infty\to\pi$, not exactly $\pi$.
 
+- **Long Papers I–IV (assimilated):** notebook §11 verifies Christopher
+  Long's varying-order Bessel connection first correction
+  ($\mathcal C\simeq0.1867155315$, sharper than §10, KT audit bracket
+  reproduced), Paper II last-zero density/reversal law, and III/IV
+  systems/coupled examples. AI-generated, no human verification claimed
+  in papers; statistics/systems theorems assimilated as claimed,
+  proof-unverified. Attribution in §11.
+
 ## Lean formalisation
 
 [`lean/`](lean/) — Lean 4 + Mathlib (pinned `v4.15.0`) formalisation
@@ -100,6 +108,7 @@ python -m pytest tests/ -q
 - `aging_spring/numerics.py` — integration, time scales, sweeps, bounded solutions
 - `aging_spring/sharp_threshold.py` — reproduction/verification of Leander's sharp threshold, inner layer, reversal, snap
 - `aging_spring/remaining_phase.py` — verification of ChatGPT/Grok remaining-phase formulation, $\Delta$ reconciliation
+- `aging_spring/long_papers.py` — verification of Long Papers I–IV
 - `aging_spring/plots.py` — figures
 - `build_notebook.py` — regenerates the notebook
 - `tests/` — sanity tests for the scaling claims

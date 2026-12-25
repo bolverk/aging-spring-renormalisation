@@ -271,3 +271,34 @@ def remaining_phase_checks():
         "z0_identity_ok": sp.simplify(-2*sp.log(j/2)
                                       - (2*sp.log(2) - 2*sp.log(j))) == 0,
     }
+
+
+def long_paper_checks():
+    """SymPy checks for Long Papers I/IV (attribution in long_papers.py).
+
+    (i) Varying-order model: B*(s)=G(nu) sqrt(w) J_nu(z*),
+    w=1+delta s, z*=w^(-a/delta)/a, a=1-delta, nu=delta/(2a)
+    solves X_ss+(1+delta s)^(-2/delta) X=0 for generic delta
+    (checked at delta=1/4,-1/5 symbolically in s).
+    (ii) Fixed profiles h_delta(s)=(1+delta s)^(-1/delta):
+    ell_h=-h/h'=1+delta s.
+    (iii) C closed form vs integral is numeric (long_papers)."""
+    s = sp.symbols("s", positive=True)
+    out = {}
+    for delta in (sp.Rational(1, 4), sp.Rational(-1, 5)):
+        a = 1 - delta
+        nu = delta/(2*a)
+        w = 1 + delta*s
+        z = w**(-a/delta)/a
+        G = sp.gamma(1+nu)*(2*a)**nu
+        B = G*sp.sqrt(w)*sp.besselj(nu, z)
+        res = sp.simplify(sp.diff(B, s, 2) + w**(-2/delta)*B)
+        out[f"model_residual_delta_{delta}"] = res
+        h = w**(-1/delta)
+        ell = sp.simplify(-h/sp.diff(h, s))
+        out[f"ell_delta_{delta}"] = ell
+    out["model_residuals_zero"] = all(
+        out[k] == 0 for k in out if k.startswith("model_residual"))
+    out["ell_ok"] = (sp.simplify(out["ell_delta_1/4"]-(1+s/4)) == 0
+                     and sp.simplify(out["ell_delta_-1/5"]-(1-s/5)) == 0)
+    return out

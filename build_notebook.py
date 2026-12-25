@@ -49,6 +49,7 @@ from aging_spring import numerics as num
 from aging_spring import plots
 from aging_spring import sharp_threshold as st
 from aging_spring import remaining_phase as rp
+from aging_spring import long_papers as lp
 pd.set_option('display.width', 140)"""),
 md(r"""## 1. Naive perturbation and its secular breakdown
 
@@ -301,7 +302,71 @@ no $\sigma$ correction); $0.18433\Delta_z\equiv0.36866\Delta_L$;
 exact-zero-count and $\Delta z(0)=\pi$ claims hold only in the
 Prüfer/asymptotic senses stated above."""),
 
-md(r"""## 11. Summary and honest limitations
+
+md(r"""## 11. Long Papers I–IV (assimilated, verified where checkable)
+
+**Attribution/provenance.** Christopher D. Long, aging-oscillators
+series, Hexagon 2612.07724v1–07727v1 (25 Dec 2026), sources at
+github.com/long-mathematics/aging-oscillators (no licence; no text/code
+copied, all code ours in `aging_spring/long_papers.py`). Papers state
+ChatGPT generated arguments/manuscript, AI-assisted checks, **no human
+verification or refereeing**. We verify formulas/numerics, not proofs.
+
+**Paper I** (varying-order Bessel connection): centre $\mu(T)=1$,
+$L=\Delta_z$ (§10), model $B_*\propto\sqrt{1+\delta s}\,
+J_\nu(z_*)$, $\nu=\delta/(2(1-\delta))$, SymPy residual zero;
+first correction $(\tau-T)/L=-\log j_{01}+\frac{m-1}{r}\mathcal C
++O(r^{-2})$, $m=1/p$, $\mathcal C\simeq0.1867155315$ (integral and
+closed forms agree to $10^{-13}$). This $\sigma$-type correction makes
+the prediction sharper than §10 and comparable/better than Leander §9
+at the cases below; error$\times r^2/L$ stays $O(0.01$–$0.05)$,
+consistent with $O(r^{-2})$. KT audit $(p,\varepsilon)=(1/2,0.05)$:
+$\tau=144892.905757$ in their bracket, $b(144700)$ matches to
+$6\times10^{-11}$ (our backward integration, not their rational
+certificate). Novel vs duplicate: sharp threshold/counting/escape
+duplicate Leander/§10 in content; varying-order connection matrix,
+general aging laws, transcendence consequences are beyond them
+(proofs unverified; transcendence rests on Siegel-type results)."""),
+code("""print('C closed/integral:', lp.C_LONG, lp.c_long_integral())
+print(pd.DataFrame(lp.paper1_table()).round(6).to_string(index=False))
+print(lp.kt_audit_paper1())
+print(sym.long_paper_checks())"""),
+md(r"""**Paper II** (resonance statistics): joint equidistribution at exact
+resonances, reversal-window measure law
+$\mathrm{meas}\{\lambda\in[X,2X]:t_{p_0}>a t_{p_1}\}\sim
+\frac1{2a}\int_X^{2X}L_0/T_1$, Pareto(1) conditional law, limiting
+last-zero density $\rho(s)=2/[\pi^2(J_0(e^{-s})^2+Y_0(e^{-s})^2)]$,
+$s>-\log j_{01}$ (CDF at 0,100: $0.463448$, $0.995006$, verified;
+density itself is Edelman–Kostlan), locked power-law example
+suppressing reversals, Airy critical regime, arithmetic bounds.
+Genuinely beyond Leander's single reversal example *if proofs hold*;
+measure law is sampling-measure dependent (flagged in paper);
+arithmetic theorem rests on a 2026 preprint — highest risk, not
+assimilated as established.
+
+**Paper III** (systems): first-moment criterion
+$\int t\,\mathrm{tr}K\,dt<\infty$ for terminal family/escape,
+return counting with multiplicity, Gram-rank finite-energy criterion,
+three same-eigenvalue planar laws with different outcomes. Diagonal
+check below (multiplicity-2 return, equal singular values).
+**Paper IV** (coupled): unitary transport + symplectic connection,
+uniform through eigenvalue crossings; rotating example
+$M_c=\mathrm{diag}(1,4)$: $2M_c-[J,M_c]$ diag $(2,8)$, det $7>0$
+(strictly decreasing stiffness), verified. III/IV extend scope to
+systems; no scalar result here changes §§1–10."""),
+code("""print('density CDF 0,100:', lp.last_zero_cdf(0), lp.last_zero_cdf(100))
+print('reversal Pr eps~0.01:', lp.reversal_eps_probability(0.01))
+print(lp.locked_example())
+print(lp.diagonal_system_check())
+print(lp.rotating_example())
+print(lp.constant_matrix_connection())"""),
+md(r"""**Verdict:** Paper I's varying-order correction and KT audit verify
+and sharpen §10; Paper II's statistics and III/IV systems results are
+potentially novel extensions, assimilated as *claimed, proof-unverified*
+(AI-generated provenance); duplicates of Leander/§10 noted, no
+contradictions found in checked formulas/numerics."""),
+
+md(r"""## 12. Summary and honest limitations
 
 - Renormalisation resums the secular term into WKB amplitude/phase; validity $\mu\ll1$,
   envelope error $\lesssim10^{-3}$ in the adiabatic window tested.
@@ -312,7 +377,8 @@ md(r"""## 11. Summary and honest limitations
 - Post-freeze-out: $x\sim a+bt$; bounded iff $b=0$ (codimension one; $B=0$ for $p=1$).
 - **Limitations:** leading-order RG/WKB in §§1–8; the uniform inner approximation through the
   freeze-out layer is Leander's (§9, reproduced/verified here, not originated here;
-  §10 remaining-phase form from ChatGPT/Grok efforts, equivalent, $O(\Delta_z/L)$ error);
+  §10 remaining-phase form from ChatGPT/Grok efforts, equivalent, $O(\Delta_z/L)$ error;
+  §11 Long Papers I–IV, varying-order correction verified, statistics/systems proof-unverified);
   $O(1)$ constants in zero counts depend on initial phase;
   **for $p<1$, $\mu(t)\to\infty$ as $t\to0$**: WKB is invalid in an initial non-adiabatic
   layer and only becomes valid after $\mu$ dips below 1; the phase integral is then a
@@ -323,7 +389,8 @@ md(r"""## 11. Summary and honest limitations
 
 *References: Leander, coreyman317/aging-spring (2026), §9; ChatGPT share
 cx_6b2df25898bc8191b29150092d6b3723 and Grok/Yev Marusenko
-(generalized-aging-spring-renormalization-hlpu.pages.grok.bot), §10; Cheng & Wu, Stud. Appl. Math. 49 (1970); Goldenfeld, Lectures on Phase
+(generalized-aging-spring-renormalization-hlpu.pages.grok.bot), §10; Long, Hexagon
+2612.07724v1–07727v1, §11; Cheng & Wu, Stud. Appl. Math. 49 (1970); Goldenfeld, Lectures on Phase
 Transitions and the Renormalization Group (1992); Krisner & Troy, Discrete Contin. Dyn.
 Syst. 46 (2026) 331–347; Strogatz, Asymptotics & Perturbation Methods lectures (Cornell).*"""),
 ]
