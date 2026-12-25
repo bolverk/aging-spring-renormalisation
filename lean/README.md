@@ -90,13 +90,14 @@ lake build
 only Lean sources, `lakefile.lean`, `lean-toolchain`, and
 `lake-manifest.json` are committed.
 
-Verification note: in the environment where this was developed, the
-Mathlib cache traces did not match, so `lake build` set about
-rebuilding Mathlib from source; the sources above were instead
-verified module by module (and the root `AgingSpring.lean`) with
-`lake env lean`, plus the `#print axioms` check described at the top.
-A fresh clone following the two commands above is expected to build
-normally; if it does not, that is a bug worth reporting.
+Verification note: `lake build` passes (2182 jobs, including all
+`AgingSpring` modules; one unused-variable linter warning in
+`Threshold.lean`). In the environment where this was developed the
+Mathlib cache traces did not match, so the first `lake build`
+rebuilt the needed Mathlib modules from source before succeeding;
+a fresh clone following the two commands above should use the
+downloaded cache instead. The headline theorems were additionally
+checked module by module with `lake env lean` and `#print axioms`.
 
 ## Attribution
 
