@@ -23,11 +23,16 @@ $p=1$ is the classic model; $p>1$ accelerated, $p<1$ decelerated degradation.
    $\varepsilon\, t^{p+1}\sin t/(2(p+1))$. Goldenfeld renormalisation absorbs it into running
    amplitude/phase and resums to the WKB solution
    $x\approx A_0\,\omega^{-1/2}\cos(\Phi(t)+\phi_0)$, $A\propto e^{\varepsilon t^p/4}$.
-3. **Freeze-out / transition** when the WKB parameter $\mu=|\omega'|/\omega^2$ reaches $O(1)$,
-   equivalently when only $O(1)$ radian of phase remains:
-   $\tfrac{\varepsilon p}{2}t_*^{p-1}e^{\varepsilon t_*^p/2}\approx1$, i.e.
-   $t_*\approx\big(\tfrac{2}{\varepsilon}\log\tfrac1\varepsilon\big)^{1/p}$ to leading log order —
-   much later than the stiffness time $\varepsilon^{-1/p}$.
+3. **Freeze-out / transition.** Two nearby but distinct scales must not be conflated:
+   the Krisner–Troy threshold $t_*$ defined by
+   $\int_{t_*}^\infty e^{-\varepsilon\eta^p}(\eta-t_*)\,d\eta=1$ (a zero after $t_*$ forces
+   monotonic escape), and $t_{\mu=1}$ where the WKB parameter $\mu=|\omega'|/\omega^2$ reaches 1.
+   Laplace asymptotics give $\int_t^\infty e^{-\varepsilon\eta^p}(\eta-t)d\eta\sim1/(4\mu(t)^2)$,
+   so $t_*$ sits at $\mu\approx1/2$ (exactly $1/2$ for $p=1$) and precedes $t_{\mu=1}$;
+   $\mu=1$ corresponds to $\approx1$ radian of phase remaining (exactly, for $p=1$; $t_*$ has $\approx2$).
+   Leading-log only: $t_*\sim\big(\tfrac{2}{p\varepsilon}\log\tfrac1\varepsilon\big)^{1/p}$ as
+   $\varepsilon\to0$ — not quantitative at moderate $\varepsilon$ (log-log terms are large,
+   especially for $p<1$); the table uses the exact integral condition.
 4. **After freeze-out** $x(t)\sim a+bt$ (free particle). Generic solutions escape linearly;
    a codimension-one set is bounded ($b=0$, $x\to a$). For $p=1$ exactly:
    $x=AJ_0(z)+BY_0(z)$, $z=\tfrac2\varepsilon e^{-\varepsilon t/2}$, slope $=-B\varepsilon/\pi$,
@@ -50,31 +55,44 @@ $x_1''+x_1=t^p\cos t$. SymPy solves the concrete cases $p=1,2$ exactly:"""),
 code("""for pv in (1, 2):
     r = sym.naive_expansion(pv)
     print(f"p={pv}:  x1 = {r['x1']}    ODE check: {r['check']}")"""),
-md(r"""For general $p$, variation of parameters gives the resonant (secular) part
-$\tfrac12\sin t\int_0^t s^p\,ds = t^{p+1}\sin t/(2(p+1))$:"""),
+md(r"""For general $p$, variation of parameters gives the leading resonant (secular) part
+$\tfrac12\sin t\int_0^t s^p\,ds = t^{p+1}\sin t/(2(p+1))$. Note it does not solve the $x_1$
+equation alone: its residual is $(p/2)t^{p-1}\sin t$, lower order by $t^{-2}$ — that is the
+precise sense of "leading resonant part":"""),
 code("""r = sym.secular_growth()
 print('secular term:', r['secular_term'])
+print('residual of secular term alone:', r['residual_of_secular_alone'],
+      ' lower order:', r['residual_is_lower_order'])
 print('naive expansion breaks when eps*t^(p+1) ~ 1, i.e. t ~', r['breakdown_time'])"""),
 md(r"""So naive perturbation dies at $t\sim\varepsilon^{-1/(p+1)}$ — long before the stiffness
 itself has decayed ($t\sim\varepsilon^{-1/p}$). The secular term is not a pathology; it is the
 shadow of slowly drifting amplitude and phase. Renormalisation makes that drift explicit."""),
 md(r"""## 2. Goldenfeld renormalisation $\to$ WKB
 
-Write the naive solution with bare amplitude $A$ and phase $\phi$, re-expand about an arbitrary
-renormalisation point $\tau$, and absorb the secular piece into renormalised $A(\tau),\phi(\tau)$.
-Demanding $\tau$-independence (the RG condition) gives flow equations
-$\dot A/A=\varepsilon p t^{p-1}/4$ and $\dot\Phi=\omega(t)+O(\varepsilon^2)$-consistent phase drift,
-whose integral is exactly the WKB/adiabatic solution. SymPy verifies the flows and that the
-$O(\varepsilon)$ expansion reproduces the secular term:"""),
-code("""r = sym.rg_equations()
-for k, v in r.items(): print(k, '=', v)"""),
+Write the naive solution with bare amplitude $A$ and phase $\phi$ (amplitude piece
+$\varepsilon t^p\cos\theta/4$ plus secular piece), re-expand $t^p,t^{p+1}$ about an arbitrary
+renormalisation point $\tau$, and absorb the $\tau$-only pieces into renormalised
+$A(\tau)=A[1+\varepsilon\tau^p/4]$, $\phi(\tau)=\phi-\varepsilon\tau^{p+1}/(2(p+1))$,
+leaving a remainder $\propto(t-\tau)$. Demanding $\tau$-independence (the RG condition
+$dx/d\tau=0$ at $t=\tau$) gives flow equations $\dot A/A=\varepsilon p\tau^{p-1}/4$ and
+$\dot\phi=-\varepsilon\tau^p/2$. Integrating, the amplitude resums *exactly* to the WKB factor
+$e^{\varepsilon t^p/4}$, while the phase is the $O(\varepsilon)$ truncation of $\Phi(t)-t$
+($\Phi'=\omega$ resums all orders). SymPy verifies the absorption identity as an exact
+polynomial identity and integrates the flows:"""),
+code("""r = sym.rg_derivation()
+for k, v in r.items(): print(k, '=', v)
+print()
+print('WKB O(eps) expansion vs exact x1 (amplitude + secular pieces):')
+for k, v in sym.wkb_first_order_check().items(): print(k, '=', v)"""),
 md(r"""**Adiabatic regime** ($\mu\ll1$): $\;x(t)\approx A_0 e^{\varepsilon t^p/4}
 \cos\!\big(\Phi(t)+\phi_0\big)$, $\Phi(t)=\int_0^t e^{-\varepsilon s^p/2}ds$.
 Amplitude *grows* as the spring weakens (adiabatic invariant $E/\omega$), period stretches.
 The WKB residual, relative to $\omega^2x$, is controlled by $\mu=|\omega'|/\omega^2$:"""),
 code("""r = sym.wkb_ansatz_residual()
 print('omega =', r['omega']); print('mu =', r['mu'])
-print('relative residual (per unit x) =', r['relative_residual'])
+print('Q =', r['Q'], ' residual/x = -Q:', r['residual_per_x_equals_minus_Q'])
+print('dimensionless residual (x\'\'+omega^2 x)/(omega^2 x) = -Q/omega^2 =',
+      r['dimensionless_residual'])
 print('WKB envelope max rel. error, mu<0.1, eps=0.05,p=1:', num.wkb_envelope_error(0.05, 1.0))
 print('WKB envelope max rel. error, mu<0.1, eps=0.01,p=2:', num.wkb_envelope_error(0.01, 2.0))"""),
 md(r"""## 3. The phase budget: why oscillation must stop
@@ -83,9 +101,9 @@ $\Phi(\infty)$ is finite for all $p>0$ (SymPy):"""),
 code("""print('Phi(inf) =', sym.total_phase()['Phi_inf'], '  [= Gamma(1/p)/p * (2/eps)^(1/p)]')
 plots.show(plots.fig_phase_budget(0.05, 1.0))"""),
 md(r"""Remaining phase $\Phi(\infty)-\Phi(t)\approx \omega(t)/(\tfrac{\varepsilon p}{2}t^{p-1})$
-(Laplace asymptotics), so $\mu\approx 1/(2\times\text{remaining phase})$: WKB breakdown and
-"less than a radian left" are the same event. For $p=1$ this is exact:
-$\mu\cdot(\Phi(\infty)-\Phi(t))\equiv1$."""),
+(Laplace asymptotics), so $\mu\approx 1/(\text{remaining phase})$: $\mu=1$ is
+"one radian left", and the Krisner–Troy $t_*$ ($\mu\approx1/2$) is "two radians left".
+For $p=1$, $\mu\cdot(\Phi(\infty)-\Phi(t))\equiv1$ exactly."""),
 md(r"""## 4. Time scales
 
 | scale | meaning | size |
@@ -93,11 +111,14 @@ md(r"""## 4. Time scales
 | $2\pi/\omega(t)$ | instantaneous period | grows as $e^{\varepsilon t^p/2}$ |
 | $\varepsilon^{-1/(p+1)}$ | naive perturbation fails (secular) | earliest |
 | $\varepsilon^{-1/p}$ | stiffness decayed to $e^{-1}$ | $\omega=e^{-1/2}$, still adiabatic |
-| $t_*:\ \mu(t_*)=1$ | **freeze-out / WKB breakdown** | $\approx\big(\tfrac2\varepsilon\log\tfrac1\varepsilon\big)^{1/p}$ |
-| $\gg t_*$ | free-particle drift $x\sim a+bt$ | slope set at freeze-out |
+| $t_*$: Krisner–Troy integral $=1$ | **freeze-out threshold** ($\mu\approx1/2$, $\sim$2 rad left) | $\sim\big(\tfrac{2}{p\varepsilon}\log\tfrac1\varepsilon\big)^{1/p}$ leading-log only |
+| $t_{\mu=1}:\ \mu=1$ | WKB adiabaticity lost ($\approx1$ rad left) | later than $t_*$ |
+| $\gg t_{\mu=1}$ | free-particle drift $x\sim a+bt$ | slope set at freeze-out |
 
-Note $t_*$ exceeds the stiffness time by the log factor: the spring is already feeble long
-before the mass stops oscillating, because amplitude growth compensates."""),
+For small $\varepsilon$ and moderate $p$, $t_*$ exceeds the stiffness time by the log factor:
+the spring is feeble long before oscillation stops, because amplitude growth compensates.
+This is not uniform in $p$: for large $p$ the factor $(\log(1/\varepsilon)/p)^{1/p}\to1$ and
+freeze-out follows stiffness collapse closely."""),
 code("""plots.show(plots.fig_timescales())"""),
 code("""plots.show(plots.fig_solutions(0.05))"""),
 md(r"""## 5. Regimes in $p$
@@ -105,8 +126,8 @@ md(r"""## 5. Regimes in $p$
 - **$p<1$ (decelerated ageing):** stiffness decays sub-exponentially; phase budget
   $\Phi(\infty)\propto\varepsilon^{-1/p}$ is enormous, freeze-out extremely late
   ($t_*$ doubly sensitive to $\varepsilon$). Adiabatic regime dominates any practical horizon.
-- **$p=1$ (classic):** exact Bessel solution (below); $t_*$ solves
-  $\tfrac\varepsilon2 e^{\varepsilon t_*/2}=1$, i.e. $t_*=\tfrac2\varepsilon\log\tfrac2\varepsilon$.
+- **$p=1$ (classic):** exact Bessel solution (below); $t_*=\tfrac2\varepsilon\log\tfrac1\varepsilon$
+  exactly ($\mu(t_*)=1/2$), while $t_{\mu=1}=\tfrac2\varepsilon\log\tfrac2\varepsilon$.
 - **$p>1$ (accelerated):** stiffness collapses comparatively abruptly; few oscillations
   unless $\varepsilon$ is tiny; transition layer relatively sharp, WKB window narrow.
 
@@ -121,16 +142,16 @@ md(r"""As $t\to\infty$, $z\to0$: $J_0(z)\to1$ (bounded part), $Y_0(z)\sim\tfrac2
 linear drift. Zeros are finite because $J_0,Y_0$ have finitely many zeros in $z\in(0,2/\varepsilon]$."""),
 md(r"""## 7. Numerical validation
 
-Zero counts vs phase budget $\Phi(\infty)/\pi$; last zero vs freeze-out predictions
-$t_{\mu=1}$ and $t_{\text{phase}=1}$; asymptotic slope (IC $x(0)=1,x'(0)=0$):"""),
+Zero counts vs phase budget $\Phi(\infty)/\pi$; last zero vs both freeze-out scales
+$t_*$ (exact Krisner–Troy integral, closed form via incomplete gammas) and $t_{\mu=1}$;
+asymptotic slope (IC $x(0)=1,x'(0)=0$):"""),
 code("""df = pd.DataFrame(num.sweep())
 df.round(3)"""),
 md(r"""Reading the table: $n_{\text{zeros}}\approx\Phi(\infty)/\pi$ up to an $O(1)$ phase offset
-(initial phase matters, as it must); the last zero sits near $t_{\mu=1}\approx t_{\text{phase}=1}$,
-confirming freeze-out scaling; slopes are small because amplitude growth and frequency decay
-nearly cancel in $x'\sim A\omega$ at freeze-out ($A_*\omega_*\sim\sqrt{\varepsilon}$-ish for $p=1$).
-This is consistent with Krisner–Troy's threshold $t^*(\varepsilon,p)$: a zero after $t^*$ forces
-eventual monotonic escape — our $t_*$ is the scaling estimate of that threshold."""),
+(initial phase matters, as it must); the last zero is compared against both $t_*$ and
+$t_{\mu=1}$ (ratios in the last columns) — it need not exceed $t_*$ for these ICs, since
+Krisner–Troy only forces escape *if* a zero occurs after $t_*$; slopes are small because
+amplitude growth and frequency decay nearly cancel in $x'\sim A\omega$ at freeze-out."""),
 md(r"""## 8. Bounded vs escaping solutions
 
 Asymptotic slope $b$ is a linear functional of the initial conditions, so $\{b=0\}$ is a line
@@ -142,13 +163,18 @@ md(r"""## 9. Summary and honest limitations
 
 - Renormalisation resums the secular term into WKB amplitude/phase; validity $\mu\ll1$,
   envelope error $\lesssim10^{-3}$ in the adiabatic window tested.
-- Freeze-out at $\mu\sim1$ $\Leftrightarrow$ remaining phase $\sim1$ rad;
-  $t_*\approx\big(\tfrac2\varepsilon\log\tfrac1\varepsilon\big)^{1/p}$ (leading-log; use
-  $\mu(t_*)=1$ for quantitative work, as in the table).
+- Freeze-out: Krisner–Troy $t_*$ (integral condition, $\mu\approx1/2$, $\sim2$ rad left)
+  precedes $t_{\mu=1}$ ($\mu=1$, $\sim1$ rad left);
+  $t_*\sim\big(\tfrac{2}{p\varepsilon}\log\tfrac1\varepsilon\big)^{1/p}$ is leading-log only —
+  use the exact integral condition for quantitative work, as in the table.
 - Post-freeze-out: $x\sim a+bt$; bounded iff $b=0$ (codimension one; $B=0$ for $p=1$).
 - **Limitations:** leading-order RG/WKB only (no uniform approximation through the
   freeze-out layer — that needs a matched inner solution, the natural next step);
-  $O(1)$ constants in $t_*$ and zero counts depend on initial phase; $p<1$ numerics are
+  $O(1)$ constants in zero counts depend on initial phase;
+  **for $p<1$, $\mu(t)\to\infty$ as $t\to0$**: WKB is invalid in an initial non-adiabatic
+  layer and only becomes valid after $\mu$ dips below 1; the phase integral is then a
+  late-time phase budget, not a uniform approximation from $t=0$ (amplitude/phase matching
+  across the initial layer is not done here); $p<1$ numerics are
   expensive because $\Phi(\infty)$ explodes as $\varepsilon^{-1/p}$; nothing here reproves
   Krisner–Troy's rigorous threshold — it identifies its scaling origin.
 

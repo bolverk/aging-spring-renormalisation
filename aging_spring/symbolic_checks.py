@@ -5,7 +5,7 @@ notebook can display the checks rather than merely assert them.
 """
 import sympy as sp
 
-t, eps, p, A, phi = sp.symbols("t epsilon p A phi", positive=True)
+t, tau, eps, p, A, phi = sp.symbols("t tau epsilon p A phi", positive=True)
 x = sp.Function("x")
 
 
@@ -13,72 +13,151 @@ def naive_expansion(p_value):
     """Naive perturbation in eps for a concrete p (1 or 2).
 
     x = x0 + eps*x1 + ..., x0 = cos t (IC x(0)=1, x'(0)=0).
-    Returns x0, x1 and the secular (resonant, growing) part of x1.
+    Returns x0 and the FULL x1 (secular + amplitude + non-secular
+    pieces), with an ODE-residual check.
     """
     x0 = sp.cos(t)
-    # x1'' + x1 = t**p * cos t   (from exp(-eps t^p) = 1 - eps t^p + ...)
     rhs = t**p_value * sp.cos(t)
-    x1 = sp.dsolve(sp.Eq(sp.Function("y")(t).diff(t, 2) + sp.Function("y")(t), rhs),
-                   sp.Function("y")(t),
-                   ics={sp.Function("y")(0): 0, sp.Function("y")(t).diff(t).subs(t, 0): 0}).rhs
+    y = sp.Function("y")
+    x1 = sp.dsolve(sp.Eq(y(t).diff(t, 2) + y(t), rhs), y(t),
+                   ics={y(0): 0, y(t).diff(t).subs(t, 0): 0}).rhs
     x1 = sp.simplify(sp.expand_trig(x1))
     return {"p": p_value, "x0": x0, "x1": x1,
             "check": sp.simplify(x1.diff(t, 2) + x1 - rhs) == 0}
 
 
 def secular_growth():
-    """General-p secular term via variation of parameters (symbolic integral).
+    """General-p leading resonant (secular) part of x1.
 
-    x1''+x1 = t^p cos t.  The resonant part is (1/2) sin t * int t^p dt
-    plus non-secular terms, i.e. t^(p+1)/(2(p+1)) sin t.
-    Verified by differentiating the ansatz and isolating the resonant part.
+    x1''+x1 = t^p cos t. Variation of parameters:
+        x1 = sin t * int_0^t s^p cos^2 s ds - cos t * int_0^t s^p sin s cos s ds
+    Averaging cos^2 -> 1/2, sin cos -> 0 gives the leading resonant
+    part (1/2) sin t int_0^t s^p ds = t^(p+1) sin t/(2(p+1)), plus the
+    amplitude piece t^p cos t/4 (see wkb_first_order_check).
+    The secular term ALONE does not solve the x1 equation:
+        (d^2/dt^2+1)[t^(p+1) sin t/(2(p+1))] = t^p cos t + (p/2) t^(p-1) sin t,
+    i.e. the residual is lower order by t^-2 relative to the forcing
+    envelope -- which is the precise sense in which it is the leading
+    resonant part. Both statements are verified below.
     """
     s = sp.symbols("s", positive=True)
     integral = sp.integrate(s**p, (s, 0, t))
     secular = sp.Rational(1, 2) * integral * sp.sin(t)
+    residual = sp.simplify(secular.diff(t, 2) + secular - t**p * sp.cos(t))
     return {"integral_t_p": integral, "secular_term": sp.simplify(secular),
+            "residual_of_secular_alone": residual,
+            "residual_is_lower_order": sp.simplify(
+                residual / (t**p)) == p * sp.sin(t) / (2 * t),
             "breakdown_time": eps**(-1/(p+1))}
 
 
-def rg_equations():
-    """Goldenfeld renormalisation: absorb secular term into A(tau), phi(tau).
+def rg_derivation():
+    """Goldenfeld renormalisation, done explicitly at O(eps).
 
-    Naive solution with bare amplitude/phase, expanded about arbitrary
-    renormalisation point tau, secular piece proportional to (t-tau);
-    demanding tau-independence (RG condition) gives flow equations whose
-    solution is the WKB amplitude/phase.  We verify symbolically that
-    A(t)=A0*exp(eps t^p/4), Phi'(t)=exp(-eps t^p/2) expanded to first
-    order in eps reproduces the secular term found above.
+    Naive solution with bare amplitude A and phase phi (theta = t+phi),
+    keeping the amplitude and secular pieces of x1:
+        x = A cos(theta) + eps*A*[ t^p/4 cos(theta)
+                                   + t^(p+1)/(2(p+1)) sin(theta) ] + ...
+    Re-expand t^p and t^(p+1) about an arbitrary renormalisation
+    point tau. The tau-only pieces are absorbed into renormalised
+        A(tau)   = A [1 + eps tau^p/4],
+        phi(tau) = phi - eps tau^(p+1)/(2(p+1)),
+    leaving a remainder proportional to (t-tau):
+        x = A(tau) cos(t+phi(tau))
+            + eps*A*(t-tau)*[ p tau^(p-1)/4 cos(theta)
+                              + tau^p/2 sin(theta) ] + O(eps^2, eps(t-tau)^2).
+    The RG condition d x/d tau = 0 at t=tau then gives the flow
+        A'(tau)/A(tau) = eps p tau^(p-1)/4,   phi'(tau) = -eps tau^p/2.
+    Integrating: A(tau) = A0 exp(eps tau^p/4) -- exactly the WKB
+    amplitude factor -- while phi(tau) = phi0 - eps tau^(p+1)/(2(p+1))
+    is only the O(eps) truncation of the WKB phase Phi(t)-t
+    (Phi' = omega resums all orders; see wkb_first_order_check).
+    Setting tau=t gives the RG-improved solution.
+
+    Symbolic verification: cos(theta), sin(theta) are treated as
+    independent symbols C, S and every identity is checked as a
+    polynomial identity in them (exact, no simplification heuristics).
     """
-    A0 = sp.symbols("A_0", positive=True)
-    amp = A0 * sp.exp(eps * t**p / 4)
-    # dA/dt / A  (RG flow for amplitude)
-    flow_A = sp.simplify(amp.diff(t) / amp)
-    phase_rate = sp.exp(-eps * t**p / 2)
-    phase_rate_series = sp.series(phase_rate, eps, 0, 2).removeO()
-    amp_series = sp.series(amp / A0, eps, 0, 2).removeO()
-    return {"amplitude": amp, "flow_dlnA_dt": flow_A,
-            "phase_rate": phase_rate,
-            "phase_rate_O_eps": phase_rate_series,
-            "amplitude_O_eps": amp_series}
+    C, S = sp.symbols("C S")  # cos(theta), sin(theta), theta = t+phi
+    # naive, amplitude + secular pieces
+    x_naive = A*C + eps*A*(t**p/4*C + t**(p+1)/(2*(p+1))*S)
+    # re-expand powers about tau to first order in (t-tau)
+    def about(expr):
+        return sp.expand(expr.subs(t, tau) + (t-tau)*sp.diff(expr, t).subs(t, tau))
+    x_expanded = A*C + eps*A*(about(t**p)/4*C
+                              + about(t**(p+1))/(2*(p+1))*S)
+    # renormalised A(tau), phi(tau): A(tau)cos(t+phi(tau)) to O(eps)
+    #   = A[1+eps tau^p/4] C + A eps tau^(p+1)/(2(p+1)) S
+    A_tau = A*(1 + eps*tau**p/4)
+    phi_tau = phi - eps*tau**(p+1)/(2*(p+1))
+    x_renorm = A*C + eps*A*(tau**p/4*C + tau**(p+1)/(2*(p+1))*S)
+    remainder = eps*A*(t-tau)*(p*tau**(p-1)/4*C + tau**p/2*S)
+    absorption_ok = sp.simplify(x_expanded - x_renorm - remainder) == 0
+    # RG condition: d/dtau [x_renorm + remainder] at t=tau, with A, phi
+    # now functions of tau. Coefficients of C and S must vanish:
+    #   C: A'(tau) - eps*A*p*tau^(p-1)/4 = 0
+    #   S: -A(tau)*phi'(tau) - eps*A*tau^p/2 = 0   (to O(eps), A(tau)~A)
+    dA = sp.diff(A_tau, tau)  # bare A constant: this is the O(eps) flow
+    flow_A = sp.simplify(dA / A)                    # eps p tau^(p-1)/4
+    flow_phi = sp.simplify(sp.diff(phi_tau, tau))   # -eps tau^p/2
+    # integrate flows
+    A0, phi0 = sp.symbols("A_0 phi_0")
+    A_sol = A0 * sp.exp(sp.integrate(flow_A, (tau, 0, tau)))
+    phi_sol = phi0 + sp.integrate(flow_phi, (tau, 0, tau))
+    return {"A_tau_O_eps": A_tau, "phi_tau_O_eps": phi_tau,
+            "remainder_t_minus_tau": remainder,
+            "absorption_identity_holds": bool(absorption_ok),
+            "flow_dlnA_dtau": flow_A, "flow_dphi_dtau": flow_phi,
+            "A_integrated": sp.simplify(A_sol),
+            "phi_integrated": sp.simplify(phi_sol),
+            "note": "amplitude = WKB factor exactly; phase = O(eps) "
+                    "truncation of Phi(t)-t"}
+
+
+def wkb_first_order_check():
+    """O(eps) expansion of WKB ansatz A0 exp(eps t^p/4) cos(Phi(t)),
+    Phi(t)=int_0^t exp(-eps s^p/2)ds = t - eps t^(p+1)/(2(p+1))+O(eps^2),
+    reproduces BOTH x1 pieces: amplitude t^p/4 cos t and secular
+    t^(p+1)/(2(p+1)) sin t. Compared against exact x1 for p=1,2:
+    difference is non-secular/lower order (-sin t/4 for p=1,
+    -t sin t/4 for p=2), i.e. initial-condition dressing.
+    """
+    out = {}
+    for pv in (1, 2):
+        amp = sp.series(sp.exp(eps*t**pv/4), eps, 0, 2).removeO()
+        phase = t - eps*t**(pv+1)/(2*(pv+1))
+        # cos(phase) to O(eps): cos t + eps t^(p+1)/(2(p+1)) sin t
+        wkb = sp.expand(amp*(sp.cos(t) + eps*t**(pv+1)/(2*(pv+1))*sp.sin(t)))
+        wkb = sp.expand(wkb.coeff(eps, 0) + eps*wkb.coeff(eps, 1))
+        x1_exact = naive_expansion(pv)["x1"]
+        out[f"p{pv}_wkb_O_eps"] = wkb
+        out[f"p{pv}_x1_exact"] = x1_exact
+        out[f"p{pv}_difference"] = sp.simplify(
+            x1_exact - wkb.coeff(eps, 1))
+    return out
 
 
 def wkb_ansatz_residual():
     """Plug WKB ansatz x = omega^-1/2 cos(Phi), Phi'=omega, into the ODE.
 
-    Residual should be -(omega''/(2 omega) - 3 omega'^2/(4 omega^2)) * x,
-    i.e. relative error controlled by mu = |omega'|/omega^2.
+    (x''+omega^2 x)/x = -Q with
+        Q = omega''/(2 omega) - 3 omega'^2/(4 omega^2).
+    The dimensionless residual relative to omega^2 x is -Q/omega^2;
+    Q itself carries units of omega^2 and is NOT a relative error.
+    Both are returned, labelled.
     """
     om = sp.exp(-eps * t**p / 2)
     Phi = sp.Function("Phi")(t)
     ansatz = om**sp.Rational(-1, 2) * sp.cos(Phi)
-    # substitute Phi' = om, Phi'' = om' by hand via chain rule symbols
     res = sp.diff(ansatz, t, 2) + om**2 * ansatz
     res = res.subs({sp.diff(Phi, t, 2): sp.diff(om, t),
                     sp.diff(Phi, t): om})
-    res = sp.simplify(res / ansatz)
-    mu = sp.simplify(sp.Abs(sp.diff(om, t)) / om**2)
-    return {"omega": om, "relative_residual": sp.simplify(res),
+    res_per_x = sp.simplify(res / ansatz)          # = -Q
+    Q = sp.simplify(sp.diff(om, t, 2)/(2*om)
+                    - 3*sp.diff(om, t)**2/(4*om**2))
+    return {"omega": om, "Q": Q,
+            "residual_per_x_equals_minus_Q": sp.simplify(res_per_x + Q) == 0,
+            "dimensionless_residual": sp.simplify(-Q / om**2),
             "mu": eps * p * t**(p-1) / 2 * sp.exp(eps * t**p / 2)}
 
 
@@ -96,7 +175,6 @@ def bessel_p1():
     z = 2/eps * sp.exp(-eps * t / 2)
     sol = A * sp.besselj(0, z) + B * sp.bessely(0, z)
     res = sp.simplify(sp.diff(sol, t, 2) + sp.exp(-eps * t) * sol)
-    # late-time: J0(z)->1, Y0(z) ~ (2/pi)(ln(z/2)+gamma)
     gamma_e = sp.EulerGamma
     late = A + B * 2/sp.pi * (sp.log(1/eps) - eps * t/2 + gamma_e)
     return {"z": z, "solution": sol, "residual_is_zero": res == 0,

@@ -6,3 +6,4 @@ pandas
 nbformat
 nbconvert
 ipykernel
+pytest

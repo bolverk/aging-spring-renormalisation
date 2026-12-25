@@ -13,7 +13,7 @@ def show(fig):
     display(Image(data=buf.getvalue()))
 
 from .numerics import (integrate, omega, mu, t_stiffness,
-                       t_wkb_breakdown, total_phase, remaining_phase)
+                       t_mu1, t_star, t_naive, total_phase, remaining_phase)
 
 plt.rcParams.update({"font.size": 11, "axes.spines.top": False,
                      "axes.spines.right": False, "figure.dpi": 150})
@@ -26,10 +26,14 @@ def fig_solutions(eps=0.05):
         t = np.linspace(0, sol.t[-1], 6000)
         ax.plot(t, sol.sol(t)[0], lw=1.2, label="x(t), x(0)=1, x'(0)=0")
         for tt, lab, col in [(t_stiffness(eps, p), "t: eps t^p=1", "tab:orange"),
-                             (t_wkb_breakdown(eps, p), "t: mu=1 (WKB fails)", "tab:red")]:
+                             (t_star(eps, p), "t_star (Krisner-Troy)", "tab:purple"),
+                             (t_mu1(eps, p), "t: mu=1 (WKB fails)", "tab:red")]:
             ax.axvline(tt, color=col, ls="--", lw=1.2, label=lab)
         ax.set_title(f"p = {p:g}")
-        ax.set_xlim(0, 1.35*t_wkb_breakdown(eps, p))
+        ax.set_xlim(0, 1.35*t_mu1(eps, p))
+        vis = sol.sol(t[t <= 1.35*t_mu1(eps, p)])[0]
+        pad = 0.08*(vis.max()-vis.min()+1e-9)
+        ax.set_ylim(vis.min()-pad, vis.max()+pad)
         ax.set_xlabel("t", fontsize=13)
         ax.grid(alpha=.3)
         ax.legend(fontsize=8, frameon=False, loc="upper left")
@@ -45,10 +49,12 @@ def fig_timescales():
     for p, col in [(0.5, "tab:blue"), (1.0, "tab:orange"), (2.0, "tab:green")]:
         ax.plot(epss, [t_stiffness(e, p) for e in epss], color=col, ls=":",
                 label=f"stiffness time eps^(-1/p), p={p:g}")
-        ax.plot(epss, [t_wkb_breakdown(e, p) for e in epss], color=col, lw=2,
-                label=f"WKB breakdown mu=1, p={p:g}")
-        ax.plot(epss, epss**(-1/(p+1)), color=col, ls="--", lw=1,
-                label=f"naive perturbation fails eps^(-1/(p+1)), p={p:g}")
+        ax.plot(epss, [t_star(e, p) for e in epss], color=col, lw=2,
+                label=f"t_star Krisner-Troy, p={p:g}")
+        ax.plot(epss, [t_mu1(e, p) for e in epss], color=col, ls="-.", lw=1.2,
+                label=f"mu=1 WKB breakdown, p={p:g}")
+        ax.plot(epss, [t_naive(e, p) for e in epss], color=col, ls="--", lw=1,
+                label=f"naive fails eps^(-1/(p+1)), p={p:g}")
     ax.set_xscale("log"); ax.set_yscale("log")
     ax.set_xlabel("epsilon", fontsize=14)
     ax.set_ylabel("time scale", fontsize=14)
@@ -76,7 +82,7 @@ def fig_phase_budget(eps=0.05, p=1.0):
     ax2.tick_params(axis="y", labelcolor="tab:red")
     ax2.set_yscale("log")
     ax1.set_title(f"Freeze-out is a phase-budget statement (eps={eps}, p={p:g}):\n"
-                  "mu ~ 1/(2 x remaining phase)")
+                  "mu ~ 1/(remaining phase)")
     ax1.grid(alpha=.3)
     fig.tight_layout()
     return fig

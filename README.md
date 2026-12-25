@@ -13,12 +13,19 @@ $$x'' + e^{-\varepsilon t^p}x = 0,\qquad t\ge0,\ \varepsilon>0,\ p>0.$$
 
 - **Finite phase budget:** $\Phi(\infty)=\Gamma(1+1/p)(2/\varepsilon)^{1/p}<\infty$
   for all $p>0$ — finitely many oscillations, $\approx\Phi(\infty)/\pi$ zeros.
-- **Naive perturbation** fails at $t\sim\varepsilon^{-1/(p+1)}$ (secular term
-  $\varepsilon t^{p+1}\sin t/(2(p+1))$); renormalisation resums it to WKB:
-  $x\approx A_0 e^{\varepsilon t^p/4}\cos(\Phi(t)+\phi_0)$.
-- **Freeze-out** when $\mu=|\omega'|/\omega^2\sim1$, equivalently $\sim$1 radian
-  of phase remains: $t_*\approx\big(\tfrac2\varepsilon\log\tfrac1\varepsilon\big)^{1/p}$,
-  well after the stiffness time $\varepsilon^{-1/p}$.
+- **Naive perturbation** fails at $t_{\rm naive}\sim\varepsilon^{-1/(p+1)}$ (secular term
+  $\varepsilon t^{p+1}\sin t/(2(p+1))$, leading resonant part); Goldenfeld renormalisation
+  (explicit $\tau$-absorption + RG flow, SymPy-checked) resums the amplitude exactly to the
+  WKB factor $e^{\varepsilon t^p/4}$ and the phase to $O(\varepsilon)$; full WKB:
+  $x\approx A_0 e^{\varepsilon t^p/4}\cos(\Phi(t)+\phi_0)$, $\Phi'=\omega$.
+- **Freeze-out:** the Krisner–Troy threshold $t_*$,
+  $\int_{t_*}^\infty e^{-\varepsilon\eta^p}(\eta-t_*)d\eta=1$, sits at
+  $\mu=|\omega'|/\omega^2\approx1/2$ ($\sim$2 radians of phase left) and precedes
+  $t_{\mu=1}$ ($\mu=1$, $\sim$1 radian left) — distinct scales, both tabulated.
+  Leading-log only: $t_*\sim\big(\tfrac{2}{p\varepsilon}\log\tfrac1\varepsilon\big)^{1/p}$
+  as $\varepsilon\to0$; quantitative values use the exact integral condition.
+  For small $\varepsilon$, moderate $p$ this is well after the stiffness time
+  $\varepsilon^{-1/p}$ (not uniform in large $p$).
 - **Afterwards** $x\sim a+bt$; bounded solutions are codimension-one
   ($p=1$: $x=AJ_0(z)+BY_0(z)$, bounded iff $B=0$).
 
