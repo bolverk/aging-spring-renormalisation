@@ -131,6 +131,24 @@ remain based on those plus its reference list.
   MSc thesis, Addis Ababa Univ. (2014) — textbook-level $p=1$ treatment.
 - DLMF §10.2 (Bessel equation). https://dlmf.nist.gov/10.2
 
+## Addendum: ChatGPT / Grok efforts (assimilated, notebook §10)
+
+Two further AI-assisted efforts — ChatGPT share
+https://chatgpt.com/s/cx_6b2df25898bc8191b29150092d6b3723 (manuscript
+inaccessible; extracted claims) and Yev Marusenko's Grok page
+https://generalized-aging-spring-renormalization-hlpu.pages.grok.bot/
+(summary-readable) — were verified independently (SymPy + numerics,
+`aging_spring/remaining_phase.py`). Sharp threshold/Bessel layer/
+Wronskian velocity/KT Fig. 3 correction duplicate Leander. Clarifying
+contribution: remaining-phase centre $z(T)=1$, $\Delta_z=T/(pL)$, layer
+$X_{ss}+e^{-2s}X=0$, $t_{\rm sharp}=T-\Delta_z\ln j_{01}+O(\Delta_z/L)$
+(no $\sigma$ correction, so coarser than Leander). Their KT improvement
+$0.18433\Delta_z$ reconciles with Leander's $0.36866\Delta_L$ via
+$\Delta_z/\Delta_L\to2$ (exact at $p=1$). Exact zero count: Prüfer only;
+$N=\lceil\Phi_\infty/\pi\rceil$ not exact at moderate $\varepsilon$.
+Bounded-case spacing $\Delta\Phi_\infty\to\pi$ asymptotically, not
+exactly $\pi$. No new theorem beyond Leander; novelty verdict unchanged.
+
 ## Search scope / caveats
 
 Searched: Cheng–Wu, Krisner–Troy full text/abstract, Strogatz lectures,

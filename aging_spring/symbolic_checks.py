@@ -234,3 +234,40 @@ def leander_layer_checks():
         "snap_identity_ok": sp.simplify(
             energy_deriv - sp.diff(k(z), z)*B(z)**2) == 0,
     }
+
+
+def remaining_phase_checks():
+    """SymPy checks of the remaining-phase (ChatGPT/Grok) formulation;
+    attribution in remaining_phase.py docstring.
+
+    (i) Universal layer X_ss+e^{-2s}X=0 has solution J0(e^{-s})
+    (zero at s=-ln(j01)); (ii) exact ODE in z=remaining phase:
+    X_zz+mu X_z+X=0 with mu=|omega'|/omega^2 (so z is not an exact
+    oscillator coordinate at finite eps); (iii) z0=-2ln(j/2) identity
+    linking Leander/KT-gap constants: |z0|/2=ln(j)-ln(2)... sign-checked
+    numerically in tests; here the algebra z0=2ln2-2ln(j)."""
+    s = sp.symbols("s", real=True)
+    X = sp.besselj(0, sp.exp(-s))
+    res_layer = sp.simplify(sp.diff(X, s, 2) + sp.exp(-2*s)*X)
+    # z-transform: dz/dt=-omega, x(t)=X(z(t))
+    t, eps, pp = sp.symbols("t eps p", positive=True)
+    omega = sp.exp(-eps*t**pp/2)
+    Xf = sp.Function("X"); zf = sp.Function("z")
+    x = Xf(zf(t))
+    # substitute z'=-omega, z''=-omega' into x''+omega^2 x, divide omega^2
+    expr = sp.diff(x, t, 2) + omega**2*x
+    expr = expr.subs({sp.diff(zf(t), t): -omega,
+                      sp.diff(zf(t), t, 2): -sp.diff(omega, t)})
+    expr = sp.simplify(expr/omega**2)
+    mu = eps*pp*t**(pp-1)/2*sp.exp(eps*t**pp/2)
+    expected = (sp.diff(Xf(zf(t)), zf(t), 2)
+                + mu*sp.diff(Xf(zf(t)), zf(t)) + Xf(zf(t)))
+    j = sp.symbols("j", positive=True)
+    return {
+        "layer_solution": "J0(exp(-s))",
+        "layer_residual_zero": res_layer == 0,
+        "z_ode": expr,
+        "z_ode_ok": sp.simplify(expr - expected) == 0,
+        "z0_identity_ok": sp.simplify(-2*sp.log(j/2)
+                                      - (2*sp.log(2) - 2*sp.log(j))) == 0,
+    }

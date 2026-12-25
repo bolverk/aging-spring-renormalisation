@@ -107,3 +107,44 @@ def test_snap_large_p():
     r = st.snap_V(50, 400)
     assert r["V"] <= 1.0
     assert abs(r["V"] - r["V_snap_approx"]) < 0.002
+
+from aging_spring import remaining_phase as rp
+
+def test_remaining_phase_symbolic():
+    r = sym.remaining_phase_checks()
+    assert r["layer_residual_zero"] and r["z_ode_ok"] and r["z0_identity_ok"]
+
+def test_delta_convention_reconciliation_p1_exact():
+    # Delta_z = 2 Delta_L exactly at p=1; KT gap 0.18433 vs 0.36866
+    c = rp.centre(0.05, 1.0)
+    assert abs(c["Delta_ratio"] - 2.0) < 1e-9
+    assert abs(c["t_sharp_pred"] - st.t_sharp(0.05, 1.0)) < 1e-6
+    gap_z = (num.t_star_kt(0.05, 1.0) - st.t_sharp(0.05, 1.0))/c["Delta_z"]
+    assert abs(gap_z - abs(st.Z0)/2) < 1e-9
+    assert abs(abs(st.Z0)/2 - 0.18433) < 1e-5
+
+def test_remaining_phase_table_eps005():
+    rows = {r["p"]: r for r in rp.table_eps005()}
+    assert rows[0.5]["N"] == 1019 and rows[1.0]["N"] == 13
+    assert rows[1.25]["N"] == 6 and rows[2.0]["N"] == 2
+    assert abs(rows[1.25]["v"] - 0.2267213140) < 1e-9  # KT Fig.3 value
+    assert abs(rows[2.0]["t_sharp"] - 3.81494) < 1e-4
+    # Delta ratio -> 2 from below/above, KT gap_z -> 0.18433
+    assert 1.7 < rows[2.0]["Delta_ratio"] < 2.2
+
+def test_remaining_phase_error_order():
+    rows = rp.error_scaling_z(2.0, (1e-2, 1e-4))
+    assert rows[1]["err_over_Delta_z"] < rows[0]["err_over_Delta_z"]
+    assert all(0.1 < abs(r["err_times_L"]) < 0.5 for r in rows)
+    assert rows[1]["kt_gap_over_Delta_z"] > rows[0]["kt_gap_over_Delta_z"]
+
+def test_zero_count_not_ceil_phase():
+    # exact Pruefer count; ceil(Phi_inf/pi) fails at moderate eps
+    r = rp.prufer_zero_count(0.2, 1.0)
+    assert r["N_prufer"] == 3 and r["ceil_Phi_over_pi"] == 4
+
+def test_bounded_spacing_tends_to_pi_not_equal():
+    roots = rp.bounded_spacing(1.25, eps_lo=0.04, eps_hi=0.25, n_scan=30)
+    spacings = [r["spacing"] for r in roots if "spacing" in r]
+    assert spacings and all(s > np.pi for s in spacings)  # p=1.25: above pi
+    assert spacings[0] > spacings[-1] > np.pi  # decreasing toward pi

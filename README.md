@@ -36,6 +36,16 @@ $$x'' + e^{-\varepsilon t^p}x = 0,\qquad t\ge0,\ \varepsilon>0,\ p>0.$$
   formula, ordering-reversal example and large-$p$ snap — Table 1, constants
   and reversal all reproduce. Attribution/licence note in §9; origination
   is Leander's, verification ours.
+- **Remaining-phase formulation (ChatGPT/Grok, verified):** notebook §10
+  checks the $z(t)=\int_t^\infty\omega$ centre $z(T)=1$, width
+  $\Delta_z=T/(pL)$, layer $X_{ss}+e^{-2s}X=0$,
+  $t_{\rm sharp}=T-\Delta_z\ln j_{01}+O(\Delta_z/L)$ from a ChatGPT share
+  and Yev Marusenko's Grok page. Equivalent to Leander (cleaner centre,
+  no $\sigma$ correction); their KT improvement $0.18433\Delta_z$ equals
+  Leander's $0.36866\Delta_L$ because $\Delta_z/\Delta_L\to2$ (exact at
+  $p=1$). Exact zero count is Prüfer-tautological
+  ($N=\lceil\Phi_\infty/\pi\rceil$ fails at moderate $\varepsilon$);
+  bounded-case spacing $\Delta\Phi_\infty\to\pi$, not exactly $\pi$.
 
 ## Lean formalisation
 
@@ -89,6 +99,7 @@ python -m pytest tests/ -q
 - `aging_spring/symbolic_checks.py` — SymPy-verified derivations
 - `aging_spring/numerics.py` — integration, time scales, sweeps, bounded solutions
 - `aging_spring/sharp_threshold.py` — reproduction/verification of Leander's sharp threshold, inner layer, reversal, snap
+- `aging_spring/remaining_phase.py` — verification of ChatGPT/Grok remaining-phase formulation, $\Delta$ reconciliation
 - `aging_spring/plots.py` — figures
 - `build_notebook.py` — regenerates the notebook
 - `tests/` — sanity tests for the scaling claims

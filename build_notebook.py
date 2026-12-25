@@ -48,6 +48,7 @@ from aging_spring import symbolic_checks as sym
 from aging_spring import numerics as num
 from aging_spring import plots
 from aging_spring import sharp_threshold as st
+from aging_spring import remaining_phase as rp
 pd.set_option('display.width', 140)"""),
 md(r"""## 1. Naive perturbation and its secular breakdown
 
@@ -239,7 +240,68 @@ re-derive the proofs (Volterra/matching arguments are Leander's); the
 uniform inner approximation and connection coefficients that §9 of the
 literature review listed as missing are supplied by that paper."""),
 
-md(r"""## 10. Summary and honest limitations
+
+md(r"""## 10. Remaining-phase formulation (ChatGPT / Grok efforts, verified)
+
+**Attribution.** Two further AI-assisted efforts on the same challenge —
+a ChatGPT share (<https://chatgpt.com/s/cx_6b2df25898bc8191b29150092d6b3723>,
+manuscript inaccessible to us; claims as extracted) and a Grok page by
+Yev Marusenko
+(<https://generalized-aging-spring-renormalization-hlpu.pages.grok.bot/>,
+readable only as summary) — formulate freeze-out in the *remaining phase*
+$z(t)=\int_t^\infty\omega\,ds$: centre $T$ by $z(T)=1$ (so $\mu(T)\approx1$),
+$L=\varepsilon T^p/2$, width $\Delta_z=T/(pL)$, universal layer
+$X_{ss}+e^{-2s}X=0$ in $s=(t-T)/\Delta_z$ (solution $J_0(e^{-s})$), and
+
+$$t_{\rm sharp}=T-\Delta_z\ln j_{01}+O(\Delta_z/L),\qquad
+v_\infty=-f'(0)\ \text{(Wronskian)},$$
+
+with $j_{01}\approx2.4048$ the first zero of $J_0$. No text/code copied;
+all code ours (`aging_spring/remaining_phase.py`). **Novel vs duplicate:**
+the sharp threshold, Bessel layer, Wronskian velocity and Krisner–Troy
+Fig. 3 correction ($v=+0.2267213140$ at $p=1.25,\varepsilon=0.05$, verified
+in §9) duplicate Leander/ours. The clarifying contribution is the
+$z$-coordinate centre $z(T)=1$ and the equivalent layer variable.
+SymPy checks the layer solution and the exact $z$-coordinate ODE
+$X_{zz}+\mu X_z+X=0$ (so $z$ is *not* an exact oscillator coordinate at
+finite $\varepsilon$; $\mu$ is the obstruction):"""),
+code("""for k, v in sym.remaining_phase_checks().items(): print(k, '=', v)"""),
+md(r"""**The $0.184\Delta$ vs $0.37\Delta$ discrepancy is a $\Delta$ convention,
+not a contradiction.** Leander's $\Delta_L=1/\omega(T_L)$ is evaluated at
+the balance time ($\mu=1/2$); $\Delta_z$ at the $z=1$ centre ($\mu\approx1$,
+later, where $\omega$ is asymptotically half as large), so
+$\Delta_z/\Delta_L\to2$. Hence
+$(t_*^{\rm KT}-t_{\rm sharp})/\Delta_z\to|z_0|/2=0.18433$ while
+$/\Delta_L\to|z_0|=0.36866$ — both correct, exact at $p=1$ for every
+$\varepsilon$. Table at $\varepsilon=0.05$ (zeros/$t_{\rm sharp}$/$v$ exact
+via §9; prediction and both KT-gap units from the $z$ formulation):"""),
+code("""dfz = pd.DataFrame(rp.table_eps005())
+dfz.round(5)"""),
+md(r"""Prediction error is $O(\Delta_z/L)$ with an $O(0.1$–$0.8)$ coefficient
+(worst at $p=0.5$, where Leander's $\sigma$ correction, §9, is doing real
+work; the $z$ formula has no $\sigma$ term). Error scaling at $p=2$:"""),
+code("""print(pd.DataFrame(rp.error_scaling_z()).round(5).to_string(index=False))
+print('Prufer exact count vs ceil(Phi_inf/pi):',
+      rp.prufer_zero_count(0.2, 1.0), rp.prufer_zero_count(0.1, 1.25))"""),
+md(r"""**Zero count.** An exact count exists via the Prüfer angle
+$\theta'=\cos^2\theta+k\sin^2\theta$ (zeros at $\theta=m\pi$), but it is
+tautological — integrating $\theta$ is equivalent to integrating $x$ — and
+$N=\lceil\Phi_\infty/\pi\rceil$ is *not* exact at moderate $\varepsilon$
+(counterexamples above: $N=3$, $\lceil\Phi_\infty/\pi\rceil=4$). It holds
+in the $\varepsilon=0.05$ table and asymptotically. **Bounded-case
+spacing:** successive $\varepsilon$ with $B(0)=0$ have
+$\Delta z(0)=\Delta\Phi_\infty\to\pi$ as $\varepsilon\to0$, but not exactly
+$\pi$ at finite $\varepsilon$ ($p=1$: $\Phi_\infty$ are $J_0$ zeros, spacing
+$<\pi$; $p=1.25$: spacing $>\pi$, decreasing to $\pi$):"""),
+code("""sp_ = rp.bounded_spacing(1.25, eps_lo=0.04, eps_hi=0.25, n_scan=30)
+print(pd.DataFrame(sp_).round(6).to_string(index=False))"""),
+md(r"""**Verdict:** remaining-phase centre/layer/prediction verified and
+equivalent to Leander's formulation (cleaner centre, coarser error term —
+no $\sigma$ correction); $0.18433\Delta_z\equiv0.36866\Delta_L$;
+exact-zero-count and $\Delta z(0)=\pi$ claims hold only in the
+Prüfer/asymptotic senses stated above."""),
+
+md(r"""## 11. Summary and honest limitations
 
 - Renormalisation resums the secular term into WKB amplitude/phase; validity $\mu\ll1$,
   envelope error $\lesssim10^{-3}$ in the adiabatic window tested.
@@ -249,7 +311,8 @@ md(r"""## 10. Summary and honest limitations
   use the exact integral condition for quantitative work, as in the table.
 - Post-freeze-out: $x\sim a+bt$; bounded iff $b=0$ (codimension one; $B=0$ for $p=1$).
 - **Limitations:** leading-order RG/WKB in §§1–8; the uniform inner approximation through the
-  freeze-out layer is Leander's (§9, reproduced/verified here, not originated here);
+  freeze-out layer is Leander's (§9, reproduced/verified here, not originated here;
+  §10 remaining-phase form from ChatGPT/Grok efforts, equivalent, $O(\Delta_z/L)$ error);
   $O(1)$ constants in zero counts depend on initial phase;
   **for $p<1$, $\mu(t)\to\infty$ as $t\to0$**: WKB is invalid in an initial non-adiabatic
   layer and only becomes valid after $\mu$ dips below 1; the phase integral is then a
@@ -258,7 +321,9 @@ md(r"""## 10. Summary and honest limitations
   expensive because $\Phi(\infty)$ explodes as $\varepsilon^{-1/p}$; nothing here reproves
   Krisner–Troy's rigorous threshold — it identifies its scaling origin.
 
-*References: Leander, coreyman317/aging-spring (2026), §9; Cheng & Wu, Stud. Appl. Math. 49 (1970); Goldenfeld, Lectures on Phase
+*References: Leander, coreyman317/aging-spring (2026), §9; ChatGPT share
+cx_6b2df25898bc8191b29150092d6b3723 and Grok/Yev Marusenko
+(generalized-aging-spring-renormalization-hlpu.pages.grok.bot), §10; Cheng & Wu, Stud. Appl. Math. 49 (1970); Goldenfeld, Lectures on Phase
 Transitions and the Renormalization Group (1992); Krisner & Troy, Discrete Contin. Dyn.
 Syst. 46 (2026) 331–347; Strogatz, Asymptotics & Perturbation Methods lectures (Cornell).*"""),
 ]
