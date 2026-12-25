@@ -305,7 +305,7 @@ equation `B(t) = 1 - ∫_t^∞ (s-t) q(s) B(s) ds` for `t ≥ T`, and
 Extension to a solution on all of `ℝ` (ODE existence/uniqueness) is
 not formalised here. -/
 theorem exists_principal_solution {ε p : ℝ} (hε : 0 < ε) (hp : 0 < p) :
-    ∃ T ≥ 0, ∃ B : ℝ → ℝ, Tendsto B atTop (𝓝 1)
+    ∃ T ≥ 0, ∃ B : ℝ → ℝ, Continuous B ∧ Tendsto B atTop (𝓝 1)
       ∧ (∀ t ≥ T, B t = 1 - ∫ s in Ici t, (s - t) * stiffness ε p s * B s)
       ∧ (∀ t ≥ T, 1 / 2 < B t)
       ∧ (∀ t > T, HasDerivAt B
@@ -432,7 +432,7 @@ theorem exists_principal_solution {ε p : ℝ} (hε : 0 < ε) (hp : 0 < p) :
       simp only [id_eq]
       ring
     exact hderiv.congr_of_eventuallyEq hev_eq
-  refine ⟨T, hT, B, ?_, heq, ?_, ?_, ?_⟩
+  refine ⟨T, hT, B, continuous_extendFrom B₀, ?_, heq, ?_, ?_, ?_⟩
   · -- B → 1
     have hlim : Tendsto (fun t => ‖B₀‖ * ktMoment (stiffness ε p) t)
         atTop (𝓝 0) := by

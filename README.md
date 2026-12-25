@@ -56,7 +56,7 @@ inventory, exact statements, and build instructions:
 | Asymptotics `x(t) - bt → a`, `x'(t) → b`; bounded on a tail iff `b = 0` | ✅ proved |
 | Eventual strict monotonicity | ✅ trichotomy form (strictly monotone eventually, unless `x, x' → 0`); Krisner–Troy zero-forces-monotonicity form ❌ not yet |
 | Principal bounded solution `B → 1` | ✅ existence on a tail `[T,∞)` (Volterra contraction; `B > 1/2`, `B'' = -qB` for `t > T`); extension to all of `ℝ` ❌ |
-| Codimension-one decomposition of solution space | ❌ not yet |
+| Codimension-one decomposition `x = aB + by` on a tail (reduction of order, `b` = Wronskian) | ✅ proved |
 | Leander sharp threshold / inner layer / reversal / snap | ❌ not formalised (notebook §9 reproduction only) |
 | `p = 1` Bessel `x = AJ₀(z) + BY₀(z)` | ❌ Mathlib `v4.15.0` has no Bessel API |
 | RG/WKB asymptotics, time-scale formulae, zero count `≈ Φ(∞)/π` | ❌ not formalised (SymPy/numerics only) |
