@@ -26,15 +26,17 @@ formalised are listed as such below — they are not stated with
 | **Finite phase budget, exact value:** `∫_0^∞ e^{-(ε/2)t^p} dt = Γ(1+1/p)(2/ε)^{1/p}` | `integral_exp_neg_half_mul_rpow` | `AgingSpring/PhaseBudget.lean` |
 | At most linear growth of every solution | `exists_linear_bound` | `AgingSpring/Asymptotics.lean` |
 | **Asymptotic line:** every solution has `x(t) - bt → a` and `x'(t) → b` for some `a, b`, and is bounded on a tail iff `b = 0` | `exists_asymptotic_line` | `Asymptotics.lean` |
+| **Eventual strict monotonicity (trichotomy):** every solution is eventually strictly monotone, unless `x → 0` and `x' → 0` | `eventually_strictMonoOn_or_strictAntiOn_or_tendsto_zero` | `AgingSpring/Monotonicity.lean` |
 
 Notes on the exact statements (read them before citing):
 
 - Finite oscillation is proved in the form "no two zeros after `T`
-  with a nonzero value between them". Eventual monotonicity in the
-  strict Krisner–Troy form (a zero after their `t*` forces eventual
-  strict monotonicity and `|x'| → v > 0`) is **not** yet formalised;
-  it needs sign constancy after the last zero and/or ODE uniqueness,
-  neither of which is proved here.
+  with a nonzero value between them". Eventual strict monotonicity is
+  proved in trichotomy form (the exceptional case is `a = b = 0`,
+  i.e. `x, x' → 0`; excluding it for nontrivial solutions needs ODE
+  uniqueness, not formalised here). The strict Krisner–Troy form
+  (a zero after their `t*` forces eventual strict monotonicity and
+  `|x'| → v > 0`) is **not** yet formalised.
 - `exists_asymptotic_line` gives, for each given solution, the
   constants `a, b` and the bounded-iff-`b = 0` criterion. It does
   **not** prove that a nonzero bounded (principal) solution exists,

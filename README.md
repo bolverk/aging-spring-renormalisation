@@ -53,7 +53,7 @@ inventory, exact statements, and build instructions:
 | Finite oscillation (eventual nonoscillation) | ✅ proved |
 | Phase budget `∫₀^∞ e^{-(ε/2)t^p}dt = Γ(1+1/p)(2/ε)^{1/p}` | ✅ proved |
 | Asymptotics `x(t) - bt → a`, `x'(t) → b`; bounded on a tail iff `b = 0` | ✅ proved |
-| Eventual strict monotonicity (Krisner–Troy form) | ❌ not yet |
+| Eventual strict monotonicity | ✅ trichotomy form (strictly monotone eventually, unless `x, x' → 0`); Krisner–Troy zero-forces-monotonicity form ❌ not yet |
 | Principal bounded solution `B → 1`, codimension-one | ❌ not yet (existence not formalised) |
 | Leander sharp threshold / inner layer / reversal / snap | ❌ not formalised (notebook §9 reproduction only) |
 | `p = 1` Bessel `x = AJ₀(z) + BY₀(z)` | ❌ Mathlib `v4.15.0` has no Bessel API |
