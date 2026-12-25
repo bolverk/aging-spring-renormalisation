@@ -29,6 +29,14 @@ $$x'' + e^{-\varepsilon t^p}x = 0,\qquad t\ge0,\ \varepsilon>0,\ p>0.$$
 - **Afterwards** $x\sim a+bt$; bounded solutions are codimension-one
   ($p=1$: $x=AJ_0(z)+BY_0(z)$, bounded iff $B=0$).
 
+## Literature
+
+[`docs/literature_review.md`](docs/literature_review.md) — result-by-result
+comparison with Cheng–Wu (1970), Krisner–Troy (2026), Chen–Goldenfeld–Oono RG,
+and classical nonoscillation/WKB theory. Short version: all qualitative
+results are known/textbook or in Krisner–Troy; the contribution here is the
+RG treatment and explicit timescale relations, not new theorems.
+
 ## Run
 
 ```sh
