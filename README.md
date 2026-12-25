@@ -50,6 +50,7 @@ inventory, exact statements, and build instructions:
 |---|---|
 | ODE setup `x'' + e^{-εt^p}x = 0`, Taylor integral remainder | ✅ proved |
 | Krisner–Troy criterion `M(T) < 1` ⇒ no two genuine zeros after `T` | ✅ proved |
+| Exact Krisner–Troy threshold: `M` continuous, strictly decreasing, `M(T) → 0`; `M(T*) = 1` solvable unless `M(0) < 1` | ✅ proved |
 | Finite oscillation (eventual nonoscillation) | ✅ proved |
 | Phase budget `∫₀^∞ e^{-(ε/2)t^p}dt = Γ(1+1/p)(2/ε)^{1/p}` | ✅ proved |
 | Asymptotics `x(t) - bt → a`, `x'(t) → b`; bounded on a tail iff `b = 0` | ✅ proved |

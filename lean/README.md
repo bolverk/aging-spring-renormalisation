@@ -27,6 +27,7 @@ formalised are listed as such below — they are not stated with
 | At most linear growth of every solution | `exists_linear_bound` | `AgingSpring/Asymptotics.lean` |
 | **Asymptotic line:** every solution has `x(t) - bt → a` and `x'(t) → b` for some `a, b`, and is bounded on a tail iff `b = 0` | `exists_asymptotic_line` | `Asymptotics.lean` |
 | **Eventual strict monotonicity (trichotomy):** every solution is eventually strictly monotone, unless `x → 0` and `x' → 0` | `eventually_strictMonoOn_or_strictAntiOn_or_tendsto_zero` | `AgingSpring/Monotonicity.lean` |
+| **Exact Krisner–Troy threshold:** `M(T) = ∫_T^∞ (s-T)e^{-εs^p}ds` is continuous and strictly decreasing on `[0,∞)`, `M(T) → 0`, and either `M(0) < 1` or `M(T*) = 1` for some `T* ≥ 0` (unique, by strict decrease) | `continuousOn_ktMoment`, `strictAntiOn_ktMoment`, `tendsto_ktMoment_atTop`, `exists_ktMoment_eq_one_or_lt_one` | `AgingSpring/Threshold.lean` |
 
 Notes on the exact statements (read them before citing):
 
@@ -43,10 +44,10 @@ Notes on the exact statements (read them before citing):
   nor that bounded solutions form a codimension-one space: existence
   of solutions with prescribed asymptotics (e.g. `B → 1`) is not yet
   formalised.
-- The Krisner–Troy threshold is formalised as a criterion plus
-  eventual applicability. Existence/uniqueness of the exact threshold
-  `t*` with `M(t*) = 1` (continuity and strict decrease of `M`) is
-  not yet formalised.
+- The Krisner–Troy threshold is formalised as a criterion, eventual
+  applicability, and exact threshold existence/uniqueness
+  (`M(T*) = 1`, unless `M(0) < 1` already). The asymptotic location
+  of `T*` (leading-log formula) is not formalised.
 
 ## What is not formalised
 
